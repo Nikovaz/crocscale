@@ -5937,6 +5937,7 @@
         if (clientesContainer) clientesContainer.style.display = 'block';
         if (radarContainer) radarContainer.style.display = 'none';
         if (mapContainer) mapContainer.style.display = 'none';
+        if (demosContainer) demosContainer.style.display = 'none';
         renderCards();
         updateMetrics();
       } else if (tab === 'radar') {
@@ -5949,6 +5950,7 @@
         if (clientesContainer) clientesContainer.style.display = 'none';
         if (radarContainer) radarContainer.style.display = 'none';
         if (mapContainer) mapContainer.style.display = 'block';
+        if (demosContainer) demosContainer.style.display = 'none';
         initMap();
         setTimeout(() => { if (map) map.invalidateSize(); }, 200);
       }
@@ -6718,10 +6720,22 @@
         }).addTo(map);
       } else {
         mapContainer.style.filter = 'none';
-        currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
           attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
           maxZoom: 19
-        }).addTo(map);
+        });
+        currentTileLayer.on('tileerror', function () {
+          if (!window.__mapFallbackDone) {
+            window.__mapFallbackDone = true;
+            map.removeLayer(currentTileLayer);
+            currentTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap contributors',
+              maxZoom: 19
+            }).addTo(map);
+          }
+        });
+        currentTileLayer.addTo(map);
       }
     }
 
