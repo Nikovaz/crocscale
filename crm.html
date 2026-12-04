@@ -3003,6 +3003,7 @@
 
     async function toggleOutreachSent(id, checked) {
       const item = demoPromptsList.find(d => String(d.id) === String(id));
+      const o = OUTREACH_MESSAGES[id];
       const iso = checked ? new Date().toISOString() : null;
       if (item) item.outreach_sent_at = iso;
       if (checked) outreachSentLocal[id] = iso; else delete outreachSentLocal[id];
@@ -3010,16 +3011,40 @@
       outreachOpen[id] = true;
       renderDemoCards();
 
+      let sbOk = false;
       if (supabaseClient) {
         try {
           const { error } = await supabaseClient.from('demo_prompts').update({ outreach_sent_at: iso }).eq('id', id);
           if (error) throw error;
-          showToast(checked ? '✅ Marcado como enviado (nube OK)' : '↩️ Marcado como pendiente');
+          sbOk = true;
         } catch (err) {
           console.error('Error syncing outreach flag:', err);
           showToast('⚠️ Marcado local, error en la nube: ' + (err.message || 'sin conexión'), true);
+          return;
         }
       }
+
+      if (checked && o && o.phone && o.message) {
+        try {
+          const res = await fetch('https://n8n.totodrilo.cloud/webhook/crocscale-log-outreach', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: String(id),
+              brand_name: (item && item.brand_name) || String(id),
+              phone: o.phone,
+              message: o.message
+            })
+          });
+          if (res.ok) {
+            showToast('✅ Guardado en CRM + historial del bot (nube OK)');
+            return;
+          }
+        } catch (err) {
+          console.warn('No se pudo registrar prospección en n8n_chat_histories:', err);
+        }
+      }
+      if (sbOk) showToast(checked ? '✅ Marcado como enviado (nube OK)' : '↩️ Marcado como pendiente');
     }
 
     function escapeHtml(str) {
