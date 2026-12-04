@@ -2946,6 +2946,32 @@
         }
     ];
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      return String(str == null ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function safeHttpUrl(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      if (/^https?:\/\//i.test(raw)) return escapeHtml(raw);
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(raw)) return escapeHtml('https://' + raw);
+      return '';
+    }
+
     async function loadDemoPrompts() {
       try {
         if (supabaseClient) {
@@ -2954,9 +2980,24 @@
             .select('*')
             .order('is_active', { ascending: false });
 
-          if (!error && data && data.length > 0) {
-            demoPromptsList = data;
+          if (!error && Array.isArray(data) && data.length > 0) {
+            const byId = new Map(data.map(row => [String(row.id), row]));
+            const merged = [...data];
+            DEFAULT_DEMOS.forEach(dd => {
+              if (!byId.has(String(dd.id))) {
+                merged.push({ ...dd, is_active: false });
+              }
+            });
+            // Garantizar que si ninguna está activa, al menos demo-petshop quede activa visualmente
+            if (!merged.some(d => d.is_active) && merged.length > 0) {
+              const fallback = merged.find(d => d.id === 'demo-petshop') || merged[0];
+              fallback.is_active = true;
+            }
+            merged.sort((a, b) => (b.is_active ? 1 : 0) - (a.is_active ? 1 : 0));
+            demoPromptsList = merged;
+            localStorage.setItem('crocscale_demo_prompts', JSON.stringify(demoPromptsList));
           } else {
+            if (error) console.warn('Supabase demo_prompts read warning:', error.message || error);
             const local = localStorage.getItem('crocscale_demo_prompts');
             const parsedLocal = local ? JSON.parse(local) : [];
             const merged = [...parsedLocal];
@@ -2984,6 +3025,7 @@
         demoPromptsList = DEFAULT_DEMOS;
       }
       renderDemoCards();
+      if (typeof renderVerifiedChipsInDemos === 'function') renderVerifiedChipsInDemos();
     }
 
     function renderDemoCards() {
@@ -2995,7 +3037,7 @@
       const heroCat = document.getElementById('hero-active-cat');
 
       if (activeItem) {
-        if (heroBrand) heroBrand.innerHTML = `<i class="fa-solid fa-store" style="color: #10b981;"></i> ${activeItem.brand_name}`;
+        if (heroBrand) heroBrand.innerHTML = `<i class="fa-solid fa-store" style="color: #10b981;"></i> ${escapeHtml(activeItem.brand_name)}`;
         if (heroCat) heroCat.textContent = `Rubro: ${activeItem.category || 'General'} • Sincronizado en vivo con WhatsApp`;
       }
 
@@ -3016,31 +3058,31 @@
           <div class="demo-card-header">
             <div>
               <h4 class="demo-brand-title">
-                ${item.brand_name}
+                ${escapeHtml(item.brand_name)}
                 ${item.is_active ? '<span style="font-size: 0.65rem; color: #10b981; font-weight: 700; background: rgba(16,185,129,0.15); padding: 2px 6px; border-radius: 10px;">🟢 ACTIVA</span>' : ''}
               </h4>
-              <span class="demo-cat-badge">${item.category || 'General'}</span>
+              <span class="demo-cat-badge">${escapeHtml(item.category || 'General')}</span>
             </div>
           </div>
-          <div class="demo-prompt-preview">${(item.system_prompt || '').slice(0, 220).replace(/</g, '&lt;')}...</div>
+          <div class="demo-prompt-preview">${escapeHtml((item.system_prompt || '').slice(0, 220))}...</div>
           <div class="demo-card-actions">
             ${item.is_active ? `
-              <button class="btn-activate-demo is-active">
+              <button class="btn-activate-demo is-active" type="button">
                 <i class="fa-solid fa-circle-check"></i> Activo Ahora
               </button>
             ` : `
-              <button class="btn-activate-demo can-activate" onclick="activateDemoPrompt('${item.id}')">
+              <button class="btn-activate-demo can-activate" type="button" onclick="activateDemoPrompt('${escapeJsAttr(item.id)}')">
                 <i class="fa-solid fa-bolt"></i> Prender Demo
               </button>
             `}
-            <button class="btn-icon-demo" onclick="editDemoPrompt('${item.id}')" title="Editar Prompt">
+            <button class="btn-icon-demo" type="button" onclick="editDemoPrompt('${escapeJsAttr(item.id)}')" title="Editar Prompt">
               <i class="fa-solid fa-pen-to-square"></i>
             </button>
-            <button class="btn-icon-demo" onclick="copyDemoPrompt('${item.id}')" title="Copiar Prompt">
+            <button class="btn-icon-demo" type="button" onclick="copyDemoPrompt('${escapeJsAttr(item.id)}')" title="Copiar Prompt">
               <i class="fa-regular fa-copy"></i>
             </button>
             ${!item.is_active ? `
-              <button class="btn-icon-demo" onclick="deleteDemoPrompt('${item.id}')" title="Eliminar Demo" style="color: #f87171;">
+              <button class="btn-icon-demo" type="button" onclick="deleteDemoPrompt('${escapeJsAttr(item.id)}')" title="Eliminar Demo" style="color: #f87171;">
                 <i class="fa-regular fa-trash-can"></i>
               </button>
             ` : ''}
@@ -3050,22 +3092,58 @@
     }
 
     async function activateDemoPrompt(id) {
-      const item = demoPromptsList.find(d => String(d.id) === String(id));
+      const targetId = String(id);
+      const item = demoPromptsList.find(d => String(d.id) === targetId);
       if (!item) return;
 
-      demoPromptsList.forEach(d => d.is_active = (String(d.id) === String(id)));
+      const prevActiveId = (demoPromptsList.find(d => d.is_active) || {}).id;
+      const nowIso = new Date().toISOString();
+
+      demoPromptsList.forEach(d => {
+        d.is_active = (String(d.id) === targetId);
+        if (d.is_active) d.updated_at = nowIso;
+      });
+      demoPromptsList.sort((a, b) => (b.is_active ? 1 : 0) - (a.is_active ? 1 : 0));
       localStorage.setItem('crocscale_demo_prompts', JSON.stringify(demoPromptsList));
       renderDemoCards();
       if (typeof renderVerifiedChipsInDemos === "function") renderVerifiedChipsInDemos();
-      showToast(`⚡ Demo PRENDIDA: ${item.brand_name}`);
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('demo_prompts').update({ is_active: false }).neq('id', '00000000-0000-0000-0000-000000000000');
-          await supabaseClient.from('demo_prompts').update({ is_active: true, updated_at: new Date().toISOString() }).eq('id', id);
+          const { error: errOff } = await supabaseClient
+            .from('demo_prompts')
+            .update({ is_active: false })
+            .neq('id', targetId);
+
+          if (errOff) throw errOff;
+
+          const { error: errOn } = await supabaseClient
+            .from('demo_prompts')
+            .upsert({
+              id: targetId,
+              brand_name: item.brand_name || 'Sin Nombre',
+              category: item.category || 'General',
+              system_prompt: item.system_prompt || '',
+              is_active: true,
+              updated_at: nowIso
+            }, { onConflict: 'id' });
+
+          if (errOn) throw errOn;
+
+          showToast(`⚡ Demo PRENDIDA EN WHATSAPP (Nube OK): ${item.brand_name}`);
         } catch (err) {
-          console.warn('Error syncing active prompt to Supabase:', err);
+          console.error('Error syncing active prompt to Supabase:', err);
+          if (prevActiveId) {
+            demoPromptsList.forEach(d => d.is_active = (String(d.id) === String(prevActiveId)));
+            demoPromptsList.sort((a, b) => (b.is_active ? 1 : 0) - (a.is_active ? 1 : 0));
+            localStorage.setItem('crocscale_demo_prompts', JSON.stringify(demoPromptsList));
+            renderDemoCards();
+            if (typeof renderVerifiedChipsInDemos === "function") renderVerifiedChipsInDemos();
+          }
+          showToast(`⚠️ Error nube al prender ${item.brand_name}: ${err.message || 'Sin conexión'}`, true);
         }
+      } else {
+        showToast(`⚡ Demo PRENDIDA (solo local): ${item.brand_name}`);
       }
     }
 
@@ -3112,15 +3190,15 @@
       document.getElementById('demo-category').value = item.category || '';
       document.getElementById('demo-system-prompt').value = item.system_prompt;
       document.getElementById('demo-set-active').checked = !!item.is_active;
-      document.getElementById('modal-demo-title').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Editar Demo: ${item.brand_name}`;
+      document.getElementById('modal-demo-title').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Editar Demo: ${escapeHtml(item.brand_name)}`;
       document.getElementById('modal-demo-prompt').style.display = 'flex';
     }
 
     async function saveDemoPrompt(e) {
       e.preventDefault();
-      const id = document.getElementById('demo-prompt-id').value;
+      const id = document.getElementById('demo-prompt-id').value.trim();
       const brandName = document.getElementById('demo-brand-name').value.trim();
-      const category = document.getElementById('demo-category').value.trim();
+      const category = document.getElementById('demo-category').value.trim() || 'General';
       const prompt = document.getElementById('demo-system-prompt').value.trim();
       const setActive = document.getElementById('demo-set-active').checked;
 
@@ -3130,7 +3208,9 @@
       }
 
       showToast('Guardando marca demo...');
-      const targetId = id || ('demo_' + Date.now());
+      const slug = brandName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const targetId = id || ('demo-' + (slug || Date.now()));
+      const nowIso = new Date().toISOString();
 
       if (setActive) {
         demoPromptsList.forEach(d => d.is_active = false);
@@ -3140,10 +3220,10 @@
       const demoData = {
         id: targetId,
         brand_name: brandName,
-        category: category || 'General',
+        category: category,
         system_prompt: prompt,
         is_active: setActive,
-        updated_at: new Date().toISOString()
+        updated_at: nowIso
       };
 
       if (existingIdx !== -1) {
@@ -3152,29 +3232,31 @@
         demoPromptsList.unshift(demoData);
       }
 
+      demoPromptsList.sort((a, b) => (b.is_active ? 1 : 0) - (a.is_active ? 1 : 0));
       localStorage.setItem('crocscale_demo_prompts', JSON.stringify(demoPromptsList));
       closeDemoModal();
       renderDemoCards();
+      if (typeof renderVerifiedChipsInDemos === 'function') renderVerifiedChipsInDemos();
 
       if (supabaseClient) {
         try {
           if (setActive) {
-            await supabaseClient.from('demo_prompts').update({ is_active: false }).neq('id', '00000000-0000-0000-0000-000000000000');
+            const { error: errOff } = await supabaseClient
+              .from('demo_prompts')
+              .update({ is_active: false })
+              .neq('id', targetId);
+            if (errOff) throw errOff;
           }
-          const payload = {
-            brand_name: brandName,
-            category: category,
-            system_prompt: prompt,
-            is_active: setActive,
-            updated_at: new Date().toISOString()
-          };
-          if (id && id.length > 20) payload.id = id;
 
-          await supabaseClient.from('demo_prompts').upsert(payload, { onConflict: 'brand_name' });
-          showToast(`✅ ${brandName} sincronizado en la nube`);
+          const { error: errSave } = await supabaseClient
+            .from('demo_prompts')
+            .upsert(demoData, { onConflict: 'id' });
+
+          if (errSave) throw errSave;
+          showToast(setActive ? `⚡ ${brandName} guardada y PRENDIDA (Nube OK)` : `✅ ${brandName} guardada en la nube`);
         } catch (err) {
-          console.warn('Error saving to Supabase:', err);
-          showToast('Guardado localmente');
+          console.error('Error saving demo to Supabase:', err);
+          showToast(`⚠️ Guardada local, error en nube: ${err.message || 'Sin conexión'}`, true);
         }
       }
     }
@@ -3189,7 +3271,8 @@
     }
 
     async function deleteDemoPrompt(id) {
-      const item = demoPromptsList.find(d => String(d.id) === String(id));
+      const targetId = String(id);
+      const item = demoPromptsList.find(d => String(d.id) === targetId);
       if (!item) return;
       if (item.is_active) {
         alert('No podés eliminar la marca que está activa atendiendo en WhatsApp.');
@@ -3197,15 +3280,20 @@
       }
       if (!confirm(`¿Eliminar la demo de ${item.brand_name}?`)) return;
 
-      demoPromptsList = demoPromptsList.filter(d => String(d.id) !== String(id));
+      demoPromptsList = demoPromptsList.filter(d => String(d.id) !== targetId);
       localStorage.setItem('crocscale_demo_prompts', JSON.stringify(demoPromptsList));
       renderDemoCards();
+      if (typeof renderVerifiedChipsInDemos === 'function') renderVerifiedChipsInDemos();
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('demo_prompts').delete().eq('id', id);
-          showToast('Eliminado de la nube');
-        } catch (e) {}
+          const { error } = await supabaseClient.from('demo_prompts').delete().eq('id', targetId);
+          if (error) throw error;
+          showToast(`🗑️ ${item.brand_name} eliminada de la nube`);
+        } catch (err) {
+          console.error('Error deleting demo from Supabase:', err);
+          showToast(`⚠️ Error borrando en nube: ${err.message || 'Sin conexión'}`, true);
+        }
       }
     }
 
@@ -5574,8 +5662,8 @@
         const isRadar = !!rItem;
         let item = rItem || pItem;
         if (item) {
-          if (isRadar && typeof radarCustomEdits !== 'undefined' && radarCustomEdits[item.id]) {
-            item = { ...item, ...radarCustomEdits[item.id], isRadar: true };
+          if (isRadar) {
+            item = { ...item, ...((typeof radarCustomEdits !== 'undefined' && radarCustomEdits[item.id]) || {}), isRadar: true };
           } else {
             item = { ...item, isRadar: false };
           }
@@ -5585,43 +5673,43 @@
 
       container.innerHTML = verifiedItems.map(item => {
         const igClean = (item.instagram || '').replace('@', '').trim();
-        const webUrl = (item.website || '').startsWith('http') ? item.website : (item.website ? 'https://' + item.website : '');
+        const webUrl = safeHttpUrl(item.website);
 
         return `
           <div class="verified-lead-card" style="width: 100%;">
             <div style="flex: 1; min-width: 200px;">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <strong style="color: #fff; font-size: 0.95rem;">${item.businessName}</strong>
+                <strong style="color: #fff; font-size: 0.95rem;">${escapeHtml(item.businessName)}</strong>
                 <span class="badge-prompt-ready" style="font-size: 0.65rem;"><i class="fa-solid fa-circle-check"></i> Info OK</span>
               </div>
               <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">
-                ${item.rubro ? `<span style="color: var(--primary);">${item.rubro}</span> • ` : ''}${item.address || ''}
+                ${item.rubro ? `<span style="color: var(--primary);">${escapeHtml(item.rubro)}</span> • ` : ''}${escapeHtml(item.address || '')}
               </div>
             </div>
 
             <!-- ENLACES Y EDICIÓN -->
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               ${igClean ? `
-                <a href="https://instagram.com/${igClean}" target="_blank" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem;" title="Ver Instagram: @${igClean}">
-                  <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> @${igClean.length > 14 ? igClean.slice(0,13)+'…' : igClean}
+                <a href="https://instagram.com/${encodeURIComponent(igClean)}" target="_blank" rel="noopener noreferrer" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem;" title="Ver Instagram: @${escapeHtml(igClean)}">
+                  <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> @${escapeHtml(igClean.length > 14 ? igClean.slice(0,13)+'…' : igClean)}
                 </a>
               ` : `
-                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${item.id}', ${item.isRadar})" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem; opacity: 0.7; border-style: dashed;" title="Agregar Instagram">
+                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(item.id)}', ${item.isRadar})" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem; opacity: 0.7; border-style: dashed;" title="Agregar Instagram">
                   <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> + IG
                 </button>
               `}
 
               ${webUrl ? `
-                <a href="${webUrl}" target="_blank" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem;" title="Ver Web: ${item.website}">
+                <a href="${webUrl}" target="_blank" rel="noopener noreferrer" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem;" title="Ver Web: ${escapeHtml(item.website)}">
                   <i class="fa-solid fa-globe" style="color: var(--primary);"></i> Web
                 </a>
               ` : `
-                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${item.id}', ${item.isRadar})" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem; opacity: 0.7; border-style: dashed;" title="Agregar Sitio Web">
+                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(item.id)}', ${item.isRadar})" class="btn-radar-link" style="padding: 4px 8px; font-size: 0.72rem; opacity: 0.7; border-style: dashed;" title="Agregar Sitio Web">
                   <i class="fa-solid fa-globe" style="color: var(--primary);"></i> + Web
                 </button>
               `}
 
-              <button type="button" class="btn-quick-edit-social" onclick="event.stopPropagation(); openQuickEditSocial('${item.id}', ${item.isRadar})" title="Editar Instagram y Página Web">
+              <button type="button" class="btn-quick-edit-social" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(item.id)}', ${item.isRadar})" title="Editar Instagram y Página Web">
                 <i class="fa-solid fa-pen-to-square"></i> Editar Web / IG
               </button>
 
@@ -5639,23 +5727,23 @@
                         <i class="fa-solid fa-circle-check"></i> Demo Prendida
                       </span>
                     ` : `
-                      <button type="button" class="btn-primary" onclick="activateDemoPrompt('${matchedDemo.id}')" style="padding: 5px 10px; font-size: 0.72rem; background: linear-gradient(135deg, #10b981, #059669); border-color: #10b981;" title="Prender esta Demo en WhatsApp ahora">
+                      <button type="button" class="btn-primary" onclick="activateDemoPrompt('${escapeJsAttr(matchedDemo.id)}')" style="padding: 5px 10px; font-size: 0.72rem; background: linear-gradient(135deg, #10b981, #059669); border-color: #10b981;" title="Prender esta Demo en WhatsApp ahora">
                         <i class="fa-solid fa-bolt"></i> Prender Demo
                       </button>
                     `}
-                    <button type="button" class="btn-secondary" onclick="editDemoPrompt('${matchedDemo.id}')" style="padding: 5px 9px; font-size: 0.72rem;" title="Ver o editar System Prompt">
+                    <button type="button" class="btn-secondary" onclick="editDemoPrompt('${escapeJsAttr(matchedDemo.id)}')" style="padding: 5px 9px; font-size: 0.72rem;" title="Ver o editar System Prompt">
                       <i class="fa-solid fa-pen-to-square"></i> Prompt
                     </button>
                   `;
                 }
                 return `
-                  <button type="button" class="btn-primary" onclick="openNewDemoModal('${item.businessName.replace(/'/g, "\\'")}', '${(item.rubro || 'General').replace(/'/g, "\\'")}')" style="padding: 5px 10px; font-size: 0.72rem; background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #6366f1;" title="Crear Prompt en Demos para este comercio">
+                  <button type="button" class="btn-primary" onclick="openNewDemoModal('${escapeJsAttr(item.businessName)}', '${escapeJsAttr(item.rubro || 'General')}')" style="padding: 5px 10px; font-size: 0.72rem; background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #6366f1;" title="Crear Prompt en Demos para este comercio">
                     <i class="fa-solid fa-robot"></i> Crear Prompt
                   </button>
                 `;
               })()}
 
-              <button type="button" onclick="${item.isRadar ? `toggleVerifyPrompt('${item.id}')` : `toggleVerifyProspectPrompt('${item.id}')`}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 0.72rem;" title="Desmarcar / Quitar confirmación">
+              <button type="button" onclick="${item.isRadar ? `toggleVerifyPrompt('${escapeJsAttr(item.id)}')` : `toggleVerifyProspectPrompt('${escapeJsAttr(item.id)}')`}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 0.72rem;" title="Desmarcar / Quitar confirmación">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -5955,29 +6043,29 @@
           <div class="radar-card ${zoneClass} ${verifiedPromptIds.includes(item.id) ? 'card-prompt-verified' : ''}">
             <div class="radar-card-header">
               <div class="radar-card-title">
-                <h3>${effectiveName}</h3>
-                <p><i class="fa-solid fa-location-dot"></i> ${effectiveAddress}</p>
+                <h3>${escapeHtml(effectiveName)}</h3>
+                <p><i class="fa-solid fa-location-dot"></i> ${escapeHtml(effectiveAddress)}</p>
               </div>
               <div class="radar-badges-row">
-                <span class="radar-badge zone">${zoneLabel}</span>
-                <span class="radar-badge rubro">${item.rubro}</span>
+                <span class="radar-badge zone">${escapeHtml(zoneLabel)}</span>
+                <span class="radar-badge rubro">${escapeHtml(item.rubro)}</span>
               </div>
             </div>
 
             <div class="radar-hook">
-              <strong><i class="fa-solid fa-lightbulb"></i> Gancho de Venta:</strong> ${item.notes || 'Comercio mayorista de alto volumen.'}
+              <strong><i class="fa-solid fa-lightbulb"></i> Gancho de Venta:</strong> ${escapeHtml(item.notes || 'Comercio mayorista de alto volumen.')}
             </div>
 
             <!-- TILDE CONFIRMACIÓN DE INFO PARA ARMAR PROMPT & BOTÓN EDITAR -->
             <div class="radar-prompt-verify-bar ${verifiedPromptIds.includes(item.id) ? 'is-verified' : ''}">
               <label class="prompt-checkbox-label" onclick="event.stopPropagation();">
-                <input type="checkbox" class="prompt-check-input" ${verifiedPromptIds.includes(item.id) ? 'checked' : ''} onchange="toggleVerifyPrompt('${item.id}')">
+                <input type="checkbox" class="prompt-check-input" ${verifiedPromptIds.includes(item.id) ? 'checked' : ''} onchange="toggleVerifyPrompt('${escapeJsAttr(item.id)}')">
                 <span class="prompt-check-text">
                   ${verifiedPromptIds.includes(item.id) ? '<strong style="color: #10b981;"><i class="fa-solid fa-circle-check"></i> Info confirmada para Prompt</strong>' : '<i class="fa-regular fa-square-check"></i> Confirmar info para armar Prompt'}
                 </span>
               </label>
               <div style="display: flex; align-items: center; gap: 6px;">
-                <button type="button" class="btn-quick-edit-social" onclick="event.stopPropagation(); openQuickEditSocial('${item.id}', true)" title="Editar Instagram y Página Web">
+                <button type="button" class="btn-quick-edit-social" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(item.id)}', true)" title="Editar Instagram y Página Web">
                   <i class="fa-solid fa-pen-to-square"></i> Editar Web / IG
                 </button>
                 ${verifiedPromptIds.includes(item.id) ? '<span class="badge-prompt-ready"><i class="fa-solid fa-robot"></i> LISTO</span>' : ''}
@@ -5985,31 +6073,31 @@
             </div>
 
             <div class="radar-actions-row">
-              <button type="button" class="btn-radar-visit" onclick="convertRadarToClient('${item.id}')">
+              <button type="button" class="btn-radar-visit" onclick="convertRadarToClient('${escapeJsAttr(item.id)}')">
                 <i class="fa-solid fa-location-arrow"></i> Registrar Visita / Pasar al CRM
               </button>
               ${igClean ? `
-                <a href="https://instagram.com/${igClean}" target="_blank" class="btn-radar-link" title="Ver Instagram: @${igClean}">
-                  <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> @${igClean.length > 14 ? igClean.slice(0,13)+'…' : igClean}
+                <a href="https://instagram.com/${encodeURIComponent(igClean)}" target="_blank" rel="noopener noreferrer" class="btn-radar-link" title="Ver Instagram: @${escapeHtml(igClean)}">
+                  <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> @${escapeHtml(igClean.length > 14 ? igClean.slice(0,13)+'…' : igClean)}
                 </a>
               ` : `
-                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${item.id}', true)" class="btn-radar-link" style="opacity: 0.65; border-style: dashed;" title="Agregar Instagram">
+                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(item.id)}', true)" class="btn-radar-link" style="opacity: 0.65; border-style: dashed;" title="Agregar Instagram">
                   <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> + IG
                 </button>
               `}
-              ${effectiveWeb ? `
-                <a href="${effectiveWeb.startsWith('http') ? effectiveWeb : 'https://' + effectiveWeb}" target="_blank" class="btn-radar-link" title="Ver Catálogo Web: ${effectiveWeb}">
+              ${safeHttpUrl(effectiveWeb) ? `
+                <a href="${safeHttpUrl(effectiveWeb)}" target="_blank" rel="noopener noreferrer" class="btn-radar-link" title="Ver Catálogo Web: ${escapeHtml(effectiveWeb)}">
                   <i class="fa-solid fa-globe" style="color: var(--primary);"></i> Web
                 </a>
               ` : `
-                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${item.id}', true)" class="btn-radar-link" style="opacity: 0.65; border-style: dashed;" title="Agregar Sitio Web">
+                <button type="button" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(item.id)}', true)" class="btn-radar-link" style="opacity: 0.65; border-style: dashed;" title="Agregar Sitio Web">
                   <i class="fa-solid fa-globe" style="color: var(--primary);"></i> + Web
                 </button>
               `}
-              <a href="${mapsUrl}" target="_blank" class="btn-radar-link" title="Abrir en GPS">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-radar-link" title="Abrir en GPS">
                 <i class="fa-solid fa-map" style="color: #fbbf24;"></i> GPS
               </a>
-              <button type="button" class="btn-radar-delete" onclick="event.stopPropagation(); deleteRadarProspect('${item.id}')" title="Eliminar / Descartar del Radar">
+              <button type="button" class="btn-radar-delete" onclick="event.stopPropagation(); deleteRadarProspect('${escapeJsAttr(item.id)}')" title="Eliminar / Descartar del Radar">
                 <i class="fa-solid fa-trash-can"></i> Descartar
               </button>
             </div>
@@ -6825,17 +6913,17 @@
         card.innerHTML = `
           <div class="card-top">
             <div class="client-name">
-              <h3>${p.businessName}</h3>
+              <h3>${escapeHtml(p.businessName)}</h3>
               <p>
-                <i class="fa-regular fa-calendar" style="color:var(--primary);"></i> ${p.visitDate || 'Fecha no registrada'} • 
-                ${p.contactName ? '<i class="fa-regular fa-user"></i> ' + p.contactName + ' • ' : ''}
-                <span style="color: var(--primary);">${p.rubro}</span>
+                <i class="fa-regular fa-calendar" style="color:var(--primary);"></i> ${escapeHtml(p.visitDate || 'Fecha no registrada')} • 
+                ${p.contactName ? '<i class="fa-regular fa-user"></i> ' + escapeHtml(p.contactName) + ' • ' : ''}
+                <span style="color: var(--primary);">${escapeHtml(p.rubro)}</span>
               </p>
             </div>
-            <span class="badge-status ${p.status}">${getStatusLabel(p.status)}</span>
+            <span class="badge-status ${escapeHtml(p.status)}">${escapeHtml(getStatusLabel(p.status))}</span>
           </div>
 
-          ${p.photo ? `<img src="${p.photo}" class="card-photo-thumb" onclick="window.open('${p.photo}')" alt="Tarjeta / Local" title="Clic para ver foto completa">` : ''}
+          ${p.photo && (/^https?:\/\/|^data:image\//i.test(p.photo)) ? `<img src="${escapeHtml(p.photo)}" class="card-photo-thumb" onclick="window.open('${escapeJsAttr(p.photo)}', '_blank', 'noopener,noreferrer')" alt="Tarjeta / Local" title="Clic para ver foto completa">` : ''}
 
           <!-- BARRA DE PAGO -->
           ${isClient ? `
@@ -6843,12 +6931,12 @@
               <div>
                 <span class="payment-badge ${paymentClass}">${paymentLabel}</span>
                 <span style="color: var(--text-muted); margin-left: 4px; font-size: 0.72rem;">
-                  <i class="fa-regular fa-calendar"></i> Vence: <strong>Día ${p.billingDay || '16'}</strong>
+                  <i class="fa-regular fa-calendar"></i> Vence: <strong>Día ${escapeHtml(p.billingDay || '16')}</strong>
                 </span>
               </div>
               <div class="payment-bar-actions">
-                ${p.paymentStatus === 'pendiente' && primaryPhone ? `<a href="${cobrarWspUrl}" target="_blank" class="btn-cobrar-wsp" title="Enviar recordatorio"><i class="fa-brands fa-whatsapp"></i> Cobrar</a>` : ''}
-                <button class="btn-toggle-payment" onclick="togglePaymentStatus('${p.id}')">
+                ${p.paymentStatus === 'pendiente' && primaryPhone ? `<a href="${cobrarWspUrl}" target="_blank" rel="noopener noreferrer" class="btn-cobrar-wsp" title="Enviar recordatorio"><i class="fa-brands fa-whatsapp"></i> Cobrar</a>` : ''}
+                <button class="btn-toggle-payment" onclick="togglePaymentStatus('${escapeJsAttr(p.id)}')">
                   ${p.paymentStatus === 'al_dia' ? 'Pasar a Pendiente' : 'Marcar Pagado ✅'}
                 </button>
               </div>
@@ -6856,33 +6944,33 @@
           ` : ''}
 
           <div class="card-details-grid">
-            <div class="detail-item"><i class="fa-solid fa-location-dot"></i> <span>${p.address || 'Sin dirección'}</span></div>
-            <div class="detail-item"><i class="fa-solid fa-user-tie"></i> <span>Dueño: <strong>${p.phone || 'Sin WSP'}</strong></span></div>
-            ${p.phoneBusiness ? `<div class="detail-item"><i class="fa-brands fa-whatsapp" style="color:#10b981;"></i> <span>Business: <strong>${p.phoneBusiness}</strong></span></div>` : ''}
-            ${p.monthlyPlan > 0 ? `<div class="detail-item"><i class="fa-solid fa-robot"></i> <span>Abono: <strong>$${p.monthlyPlan} USD/m</strong></span></div>` : ''}
-            ${p.setupPrice ? `<div class="detail-item"><i class="fa-solid fa-receipt"></i> <span>Condición: <strong>${p.setupPrice}</strong></span></div>` : ''}
+            <div class="detail-item"><i class="fa-solid fa-location-dot"></i> <span>${escapeHtml(p.address || 'Sin dirección')}</span></div>
+            <div class="detail-item"><i class="fa-solid fa-user-tie"></i> <span>Dueño: <strong>${escapeHtml(p.phone || 'Sin WSP')}</strong></span></div>
+            ${p.phoneBusiness ? `<div class="detail-item"><i class="fa-brands fa-whatsapp" style="color:#10b981;"></i> <span>Business: <strong>${escapeHtml(p.phoneBusiness)}</strong></span></div>` : ''}
+            ${p.monthlyPlan > 0 ? `<div class="detail-item"><i class="fa-solid fa-robot"></i> <span>Abono: <strong>$${escapeHtml(p.monthlyPlan)} USD/m</strong></span></div>` : ''}
+            ${p.setupPrice ? `<div class="detail-item"><i class="fa-solid fa-receipt"></i> <span>Condición: <strong>${escapeHtml(p.setupPrice)}</strong></span></div>` : ''}
           </div>
 
           <!-- REDES SOCIALES Y WEB TAGS -->
           ${(p.instagram || p.website || p.facebook || p.phoneBusiness) ? `
             <div class="social-links-row">
-              ${p.instagram ? `<a href="${igUrl}" target="_blank" class="social-tag ig"><i class="fa-brands fa-instagram"></i> ${p.instagram}</a>` : ''}
-              ${p.website ? `<a href="${webUrl}" target="_blank" class="social-tag web"><i class="fa-solid fa-globe"></i> Web</a>` : ''}
-              ${p.facebook ? `<a href="${fbUrl}" target="_blank" class="social-tag fb"><i class="fa-brands fa-facebook"></i> Facebook</a>` : ''}
-              ${(p.phoneBusiness && p.phoneBusiness !== p.phone) ? `<a href="https://wa.me/549${cleanBusiness}" target="_blank" class="social-tag biz"><i class="fa-brands fa-whatsapp"></i> WSP Local</a>` : ''}
+              ${p.instagram && igUrl ? `<a href="${safeHttpUrl(igUrl)}" target="_blank" rel="noopener noreferrer" class="social-tag ig"><i class="fa-brands fa-instagram"></i> ${escapeHtml(p.instagram)}</a>` : ''}
+              ${p.website && webUrl ? `<a href="${safeHttpUrl(webUrl)}" target="_blank" rel="noopener noreferrer" class="social-tag web"><i class="fa-solid fa-globe"></i> Web</a>` : ''}
+              ${p.facebook && fbUrl ? `<a href="${safeHttpUrl(fbUrl)}" target="_blank" rel="noopener noreferrer" class="social-tag fb"><i class="fa-brands fa-facebook"></i> Facebook</a>` : ''}
+              ${(p.phoneBusiness && p.phoneBusiness !== p.phone) ? `<a href="https://wa.me/549${encodeURIComponent(cleanBusiness)}" target="_blank" rel="noopener noreferrer" class="social-tag biz"><i class="fa-brands fa-whatsapp"></i> WSP Local</a>` : ''}
             </div>
           ` : ''}
 
           <!-- TILDE CONFIRMACIÓN DE INFO PARA ARMAR PROMPT & BOTÓN EDITAR (CLIENTES) -->
           <div class="prospect-prompt-verify-bar ${verifiedPromptIds.includes(p.id) ? 'is-verified' : ''}">
             <label class="prompt-checkbox-label" onclick="event.stopPropagation();">
-              <input type="checkbox" class="prompt-check-input" ${verifiedPromptIds.includes(p.id) ? 'checked' : ''} onchange="toggleVerifyProspectPrompt('${p.id}')">
+              <input type="checkbox" class="prompt-check-input" ${verifiedPromptIds.includes(p.id) ? 'checked' : ''} onchange="toggleVerifyProspectPrompt('${escapeJsAttr(p.id)}')">
               <span class="prompt-check-text">
                 ${verifiedPromptIds.includes(p.id) ? '<strong style="color: #10b981;"><i class="fa-solid fa-circle-check"></i> Info confirmada para Prompt</strong>' : '<i class="fa-regular fa-square-check"></i> Confirmar info para armar Prompt'}
               </span>
             </label>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" class="btn-quick-edit-social" onclick="event.stopPropagation(); openQuickEditSocial('${p.id}', false)" title="Editar Instagram y Página Web">
+              <button type="button" class="btn-quick-edit-social" onclick="event.stopPropagation(); openQuickEditSocial('${escapeJsAttr(p.id)}', false)" title="Editar Instagram y Página Web">
                 <i class="fa-solid fa-pen-to-square"></i> Editar Web / IG
               </button>
               ${verifiedPromptIds.includes(p.id) ? '<span class="badge-prompt-ready"><i class="fa-solid fa-robot"></i> LISTO</span>' : ''}
@@ -6894,24 +6982,24 @@
             <div class="meta-ads-box">
               <div class="meta-ads-header">
                 <span><i class="fa-solid fa-bullhorn"></i> Gestión Meta Ads</span>
-                <span>${p.metaAdsCap}</span>
+                <span>${escapeHtml(p.metaAdsCap)}</span>
               </div>
               <p style="color: #9ca3af; font-size: 0.7rem; margin:0;">Campañas Click-to-WhatsApp + Ventana 72hs.</p>
             </div>
           ` : ''}
 
-          ${p.notes ? `<div class="card-notes"><i class="fa-regular fa-comment-dots"></i> ${p.notes}</div>` : ''}
+          ${p.notes ? `<div class="card-notes"><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(p.notes)}</div>` : ''}
 
           <!-- BOTONES EN 1 TOQUE -->
           <div class="action-buttons-row">
             ${primaryPhone ? `
-              <a href="${wspUrl}" target="_blank" class="btn-action btn-wsp" title="Abrir WhatsApp">
+              <a href="${wspUrl}" target="_blank" rel="noopener noreferrer" class="btn-action btn-wsp" title="Abrir WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i> WhatsApp
               </a>
               <a href="${callUrl}" class="btn-action btn-call" title="Llamar directo">
                 <i class="fa-solid fa-phone"></i> Llamar
               </a>
-              <button onclick="downloadVCard('${p.contactName || p.businessName}', '${primaryPhone}', '${p.businessName}', '${p.address || ''}')" class="btn-action btn-vcard" title="Guardar en agenda">
+              <button onclick="downloadVCard('${escapeJsAttr(p.contactName || p.businessName)}', '${escapeJsAttr(primaryPhone)}', '${escapeJsAttr(p.businessName)}', '${escapeJsAttr(p.address || '')}')" class="btn-action btn-vcard" title="Guardar en agenda">
                 <i class="fa-regular fa-address-card"></i> Agendar
               </button>
             ` : `
@@ -7169,11 +7257,14 @@
       }
     }
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
+      if (!toast) return;
       document.getElementById('toast-msg').innerText = msg;
+      toast.style.borderColor = isError ? '#ef4444' : '';
+      toast.style.background = isError ? 'rgba(127, 29, 29, 0.96)' : '';
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3000);
+      setTimeout(() => toast.classList.remove('show'), isError ? 4500 : 3000);
     }
 
     function exportData() {
