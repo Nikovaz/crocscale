@@ -139,12 +139,68 @@
       box-shadow: 0 20px 50px rgba(16, 185, 129, 0.14);
     }
     .pack-tag {
-      position: absolute; top: -12px; right: 18px;
+      position: absolute; top: -12px; right: 18px; z-index: 3;
       background: linear-gradient(135deg, #10b981, #06b6d4);
       color: #031510; font-size: 0.7rem; font-weight: 900;
       padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em;
     }
+    .pack-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #060a14;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      cursor: zoom-in;
+    }
+    .pack-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .pack:hover .pack-media img {
+      transform: scale(1.05);
+    }
+    .pack-media-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(5, 9, 20, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
     .pack-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+    /* LIGHTBOX MODELO */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(3, 6, 14, 0.9);
+      backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 820px; width: 100%; text-align: center;
+    }
+    .lightbox img {
+      width: 100%; max-height: 78vh; object-fit: contain;
+      border-radius: 18px; border: 1px solid rgba(52, 211, 153, 0.35);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .lightbox-cap {
+      margin-top: 12px; color: #e2e8f0; font-size: 0.92rem; font-weight: 700;
+    }
     .pack h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
     .pack-desc { color: var(--muted); font-size: 0.84rem; margin-bottom: 16px; min-height: 40px; }
     .price-box { margin-bottom: 16px; padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.28); }
@@ -273,14 +329,17 @@
     <section id="packs">
       <div class="container">
         <div class="sec-head">
-          <h2>Packs Cerrados con Personalización Incluida</h2>
-          <p>Precios directos de fábrica en Buenos Aires (hasta 30% más accesibles que el promedio del mercado).</p>
+          <h2>Modelos 3D y Packs con Personalización Incluida</h2>
+          <p>Mirá cómo quedan las piezas reales impresas en 3D con relieve, chip NFC + QR. Personalizamos con tu logo y colores de marca (tocá cualquier foto para ampliarla).</p>
         </div>
         <div class="pricing-grid">
 
           <!-- PACK 1 -->
           <div class="pack">
-            <div class="pack-icon">⭐</div>
+            <div class="pack-media" onclick="openLightbox('img/modelo-1-atril-google.jpg', 'Modelo 01 — Atril 3D Mostrador Reseñas Google 5⭐ con NFC + QR')">
+              <img src="img/modelo-1-atril-google.jpg" alt="Atril 3D NFC Reseñas Google 5 Estrellas con QR de respaldo" />
+              <span class="pack-media-badge">MODELO 01 · ATRIL 3D</span>
+            </div>
             <h3>Atril Reseñas Google 5⭐</h3>
             <p class="pack-desc">El más pedido para caja y mostrador. Multiplicá tus reseñas positivas todos los días.</p>
             <div class="price-box">
@@ -303,7 +362,10 @@
           <!-- PACK 2 (FEATURED) -->
           <div class="pack featured">
             <div class="pack-tag">⭐ MÁS ELEGIDO</div>
-            <div class="pack-icon">🛍️</div>
+            <div class="pack-media" onclick="openLightbox('img/modelo-2-placa-vidriera.jpg', 'Modelo 02 — Placa 3D Vidriera / Mostrador 24/7 con borde en relieve, NFC y QR')">
+              <img src="img/modelo-2-placa-vidriera.jpg" alt="Placa 3D NFC Vidriera y Mostrador 24/7 con QR" />
+              <span class="pack-media-badge">MODELO 02 · PLACA 3D</span>
+            </div>
             <h3>Placa Vidriera / Mostrador 24/7</h3>
             <p class="pack-desc">Ideal locales de ropa, Flores/Once y showrooms. Vendé catálogo y precios incluso cerrado.</p>
             <div class="price-box">
@@ -325,9 +387,12 @@
 
           <!-- PACK 3 -->
           <div class="pack">
-            <div class="pack-icon">🍔</div>
+            <div class="pack-media" onclick="openLightbox('img/modelo-3-discos-gastro.jpg', 'Modelo 03 — Discos de Mesa y Llaveros 3D NFC lavables con tu logo')">
+              <img src="img/modelo-3-discos-gastro.jpg" alt="Discos y llaveros circulares impresos en 3D con chip NFC" loading="lazy" />
+              <span class="pack-media-badge">MODELO 03 · DISCOS x10</span>
+            </div>
             <h3>Pack Gastronomía x10 Mesas</h3>
-            <p class="pack-desc">10 discos/soportes 3D con tu logo para carta digital, WiFi o reseñas en cada mesa.</p>
+            <p class="pack-desc">10 discos de mesa (o llaveros) 3D con tu logo para carta digital, WiFi o reseñas.</p>
             <div class="price-box">
               <div class="price-old">Mercado: $120.000 ARS</div>
               <div class="price-main">$89.000 <span>ARS</span></div>
@@ -347,7 +412,10 @@
 
           <!-- PACK 4 -->
           <div class="pack">
-            <div class="pack-icon">🚀</div>
+            <div class="pack-media" onclick="openLightbox('img/modelo-4-pack-completo.jpg', 'Modelo 04 — Pack Local Completo: 2 Atriles + 1 Placa Vidriera + 5 Llaveros 3D NFC')">
+              <img src="img/modelo-4-pack-completo.jpg" alt="Pack Local Completo NFC 3D con 2 atriles, placa vidriera y 5 llaveros" loading="lazy" />
+              <span class="pack-media-badge">MODELO 04 · KIT COMPLETO</span>
+            </div>
             <h3>Pack Local Completo</h3>
             <p class="pack-desc">Equipá todo tu punto de venta: caja, vidriera y clientes VIP en un solo envío.</p>
             <div class="price-box">
@@ -453,6 +521,27 @@
       <strong>🐊 CrocScale NFC · División Hardware & IA</strong> — Buenos Aires, Argentina · WhatsApp: +54 9 11 3096-0114
     </div>
   </footer>
+
+  <!-- Lightbox para ver los modelos 3D en grande -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+  <script>
+    function openLightbox(src, cap) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-cap').textContent = cap;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
 
 </body>
 </html>
