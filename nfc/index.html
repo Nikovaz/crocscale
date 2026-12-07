@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrocScale NFC — Atriles 3D Inteligentes con NFC + QR para Comercios | Buenos Aires</title>
+  <meta name="description" content="Atriles, placas de vidriera y discos de mesa impresos en 3D con chip NFC + QR personalizado con tu logo. Multiplicá tus reseñas de Google 5 estrellas, menús digitales y ventas por WhatsApp 24/7." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #050914;
+      --bg-card: #0c1326;
+      --bg-soft: #111b33;
+      --border: rgba(56, 189, 248, 0.18);
+      --primary: #10b981;
+      --primary-bright: #34d399;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+                  radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12), transparent 36%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* NAV */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 9, 20, 0.82);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 900; font-size: 1.1rem; letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041014; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.04em;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.88rem; color: var(--muted); }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-weight: 800; border-radius: 12px; padding: 12px 20px;
+      font-size: 0.92rem; cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #031510; box-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(16, 185, 129, 0.42); }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--primary-bright); }
+
+    /* HERO */
+    .hero { padding: 64px 0 48px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0; font-size: 0.78rem; font-weight: 700;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 900; line-height: 1.08; letter-spacing: -0.03em;
+      max-width: 860px; margin: 0 auto 18px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--muted); font-size: clamp(1rem, 2vw, 1.16rem);
+      max-width: 680px; margin: 0 auto 28px;
+    }
+    .hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 34px; }
+    .trust-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 28px;
+      color: #cbd5e1; font-size: 0.84rem; font-weight: 600;
+    }
+    .trust-row span i { color: var(--primary-bright); margin-right: 6px; }
+
+    /* SECTIONS */
+    section { padding: 54px 0; }
+    .sec-head { text-align: center; max-width: 700px; margin: 0 auto 38px; }
+    .sec-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.35rem); font-weight: 900; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* HOW IT WORKS */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .step-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px;
+    }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.16); color: var(--primary-bright);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; margin-bottom: 14px;
+    }
+    .step-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .step-card p { color: var(--muted); font-size: 0.88rem; }
+
+    /* PRICING PACKS */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .pack {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px; padding: 24px; display: flex; flex-direction: column;
+      position: relative; transition: transform 0.2s, border-color 0.2s;
+    }
+    .pack:hover { transform: translateY(-4px); border-color: rgba(52, 211, 153, 0.45); }
+    .pack.featured {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), var(--bg-card) 45%);
+      box-shadow: 0 20px 50px rgba(16, 185, 129, 0.14);
+    }
+    .pack-tag {
+      position: absolute; top: -12px; right: 18px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #031510; font-size: 0.7rem; font-weight: 900;
+      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em;
+    }
+    .pack-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .pack h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+    .pack-desc { color: var(--muted); font-size: 0.84rem; margin-bottom: 16px; min-height: 40px; }
+    .price-box { margin-bottom: 16px; padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.28); }
+    .price-old { font-size: 0.78rem; color: #64748b; text-decoration: line-through; }
+    .price-main { font-size: 1.75rem; font-weight: 900; color: #fff; line-height: 1.1; }
+    .price-main span { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .price-transf { font-size: 0.78rem; color: var(--primary-bright); font-weight: 700; margin-top: 4px; }
+    .pack ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; flex: 1; font-size: 0.84rem; color: #cbd5e1; }
+    .pack ul li i { color: var(--primary-bright); margin-right: 7px; }
+
+    /* RUBROS CHIPS */
+    .rubros-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; margin: 0 auto; }
+    .rubro-chip {
+      background: var(--bg-soft); border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 15px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: #e2e8f0;
+    }
+
+    /* DYNAMIC LINK + IA UPSELL BANNER */
+    .ia-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 24px; padding: 34px 28px;
+      display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 24px; align-items: center;
+    }
+    .ia-banner h2 { font-size: clamp(1.35rem, 2.8vw, 1.9rem); font-weight: 900; margin-bottom: 10px; }
+    .ia-banner p { color: #cbd5e1; font-size: 0.94rem; margin-bottom: 14px; }
+    .ia-points { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; font-weight: 700; color: #a7f3d0; }
+    .ia-points span { background: rgba(5, 9, 20, 0.55); padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(52, 211, 153, 0.25); }
+
+    /* FAQ */
+    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details.faq {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px; padding: 16px 20px;
+    }
+    details.faq summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.faq summary::after { content: '+'; font-size: 1.2rem; color: var(--primary-bright); }
+    details.faq[open] summary::after { content: '−'; }
+    details.faq p { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 28px 0; text-align: center; color: var(--muted); font-size: 0.82rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .ia-banner { grid-template-columns: 1fr; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="https://crocscale.com" class="brand">
+        <span>🐊 CrocScale</span>
+        <span class="brand-badge">NFC 3D</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#packs">Precios y Packs</a>
+        <a href="#ia">Sumá Vendedor IA</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+      <a href="#packs" class="btn btn-primary" style="padding: 9px 15px; font-size: 0.84rem;">
+        <i class="fa-brands fa-whatsapp"></i> Pedir el mío
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="pill"><i class="fa-solid fa-wifi"></i> IMPRESIÓN 3D PERSONALIZADA + CHIP NFC + QR · BUENOS AIRES & TODO EL PAÍS</div>
+        <h1>Tus clientes apoyan el celular y te dejan <span class="grad">5⭐ en Google</span> o te compran por WhatsApp</h1>
+        <p class="hero-sub">
+          Atriles de mostrador, placas de vidriera y discos de mesa impresos en 3D con tu logo en relieve, chip NFC sin abonos y código QR de respaldo.
+        </p>
+        <div class="hero-ctas">
+          <a href="#packs" class="btn btn-primary">
+            <i class="fa-solid fa-bolt"></i> Ver Packs y Precios
+          </a>
+          <a href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20pedir%20un%20atril%20NFC%203D%20personalizado%20con%20el%20logo%20de%20mi%20negocio." target="_blank" rel="noopener" class="btn btn-outline">
+            <i class="fa-brands fa-whatsapp" style="color:#34d399;"></i> Consultar por WhatsApp
+          </a>
+        </div>
+        <div class="trust-row">
+          <span><i class="fa-solid fa-circle-check"></i> Pago único (sin abono mensual)</span>
+          <span><i class="fa-solid fa-circle-check"></i> iPhone & Android sin apps</span>
+          <span><i class="fa-solid fa-circle-check"></i> Link dinámico editable</span>
+          <span><i class="fa-solid fa-circle-check"></i> Moto en el día CABA/AMBA + Correo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="como-funciona">
+      <div class="container">
+        <div class="sec-head">
+          <h2>En 3 pasos tu local se moderniza</h2>
+          <p>Eliminás la fricción: el cliente no tiene que buscarte en Google Maps ni agendar tu número.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Elegís tu pack y mandás tu logo</h3>
+            <p>Nos pasás tu logo y el link al que querés que apunte (Google Reseñas, WhatsApp, Instagram, Menú Digital o Catálogo).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Lo imprimimos en 3D + Chip NFC</h3>
+            <p>Encapsulamos el chip NTAG213 dentro de la pieza 3D con tu marca + un QR de respaldo para celulares viejos sin NFC.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Lo apoyás y empezás a convertir</h3>
+            <p>Con nuestro <strong>link dinámico</strong> podés cambiar el destino cuando quieras (ej. de Instagram a una promo de temporada) sin cambiar el atril.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PACKS Y PRECIOS -->
+    <section id="packs">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Packs Cerrados con Personalización Incluida</h2>
+          <p>Precios directos de fábrica en Buenos Aires (hasta 30% más accesibles que el promedio del mercado).</p>
+        </div>
+        <div class="pricing-grid">
+
+          <!-- PACK 1 -->
+          <div class="pack">
+            <div class="pack-icon">⭐</div>
+            <h3>Atril Reseñas Google 5⭐</h3>
+            <p class="pack-desc">El más pedido para caja y mostrador. Multiplicá tus reseñas positivas todos los días.</p>
+            <div class="price-box">
+              <div class="price-old">Mercado: $35.000 ARS</div>
+              <div class="price-main">$24.900 <span>ARS</span></div>
+              <div class="price-transf">10% OFF Transferencia: $22.400</div>
+            </div>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> Atril 3D rígido con tu logo</li>
+              <li><i class="fa-solid fa-check"></i> Chip NFC programado + QR backup</li>
+              <li><i class="fa-solid fa-check"></i> Abre directo tu caja de reseñas Google</li>
+              <li><i class="fa-solid fa-check"></i> Pago único, sin mensualidades</li>
+            </ul>
+            <a class="btn btn-outline" target="_blank" rel="noopener"
+               href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20el%20Atril%20Rese%C3%B1as%20Google%205%20Estrellas%20(%2424.900%20ARS)%20con%20mi%20logo.">
+              <i class="fa-brands fa-whatsapp"></i> Pedir Atril 5⭐
+            </a>
+          </div>
+
+          <!-- PACK 2 (FEATURED) -->
+          <div class="pack featured">
+            <div class="pack-tag">⭐ MÁS ELEGIDO</div>
+            <div class="pack-icon">🛍️</div>
+            <h3>Placa Vidriera / Mostrador 24/7</h3>
+            <p class="pack-desc">Ideal locales de ropa, Flores/Once y showrooms. Vendé catálogo y precios incluso cerrado.</p>
+            <div class="price-box">
+              <div class="price-old">Mercado: $42.000 ARS</div>
+              <div class="price-main">$29.900 <span>ARS</span></div>
+              <div class="price-transf">10% OFF Transferencia: $26.900</div>
+            </div>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> Placa 3D premium con tu logo en relieve</li>
+              <li><i class="fa-solid fa-check"></i> Link dinámico editable cuando quieras</li>
+              <li><i class="fa-solid fa-check"></i> Abre tu WhatsApp con mensaje pre-armado</li>
+              <li><i class="fa-solid fa-check"></i> Apta vidrio/mostrador + QR de respaldo</li>
+            </ul>
+            <a class="btn btn-primary" target="_blank" rel="noopener"
+               href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20la%20Placa%20Vidriera%2FMostrador%20NFC%2024%2F7%20(%2429.900%20ARS)%20personalizada.">
+              <i class="fa-brands fa-whatsapp"></i> Pedir Placa 24/7
+            </a>
+          </div>
+
+          <!-- PACK 3 -->
+          <div class="pack">
+            <div class="pack-icon">🍔</div>
+            <h3>Pack Gastronomía x10 Mesas</h3>
+            <p class="pack-desc">10 discos/soportes 3D con tu logo para carta digital, WiFi o reseñas en cada mesa.</p>
+            <div class="price-box">
+              <div class="price-old">Mercado: $120.000 ARS</div>
+              <div class="price-main">$89.000 <span>ARS</span></div>
+              <div class="price-transf">$8.900 c/u · Transf: $80.100</div>
+            </div>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> 10 discos 3D lavables (resisten alcohol)</li>
+              <li><i class="fa-solid fa-check"></i> Tu logo + NFC + QR en cada unidad</li>
+              <li><i class="fa-solid fa-check"></i> Apunta a carta PDF, web o WhatsApp</li>
+              <li><i class="fa-solid fa-check"></i> Descuento extra por 20+ mesas</li>
+            </ul>
+            <a class="btn btn-outline" target="_blank" rel="noopener"
+               href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20el%20Pack%20Gastronom%C3%ADa%20x10%20Discos%20NFC%20(%2489.000%20ARS)%20para%20mi%20local.">
+              <i class="fa-brands fa-whatsapp"></i> Pedir Pack x10
+            </a>
+          </div>
+
+          <!-- PACK 4 -->
+          <div class="pack">
+            <div class="pack-icon">🚀</div>
+            <h3>Pack Local Completo</h3>
+            <p class="pack-desc">Equipá todo tu punto de venta: caja, vidriera y clientes VIP en un solo envío.</p>
+            <div class="price-box">
+              <div class="price-old">Por separado: $105.000 ARS</div>
+              <div class="price-main">$79.900 <span>ARS</span></div>
+              <div class="price-transf">10% OFF Transferencia: $71.900</div>
+            </div>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> 2 Atriles Mostrador (Google 5⭐ + IG/WA)</li>
+              <li><i class="fa-solid fa-check"></i> 1 Placa Vidriera 24/7</li>
+              <li><i class="fa-solid fa-check"></i> 5 Llaveros 3D NFC para vos / vendedores</li>
+              <li><i class="fa-solid fa-check"></i> Envío GRATIS en CABA / AMBA</li>
+            </ul>
+            <a class="btn btn-outline" target="_blank" rel="noopener"
+               href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20el%20Pack%20Local%20Completo%20NFC%203D%20(%2479.900%20ARS).">
+              <i class="fa-brands fa-whatsapp"></i> Pedir Pack Completo
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- RUBROS -->
+    <section>
+      <div class="container">
+        <div class="sec-head">
+          <h2>Ideal para cualquier comercio físico</h2>
+          <p>Adaptamos el diseño 3D y el link a lo que tu rubro necesita hoy.</p>
+        </div>
+        <div class="rubros-wrap">
+          <span class="rubro-chip">💈 Barberías & Estética</span>
+          <span class="rubro-chip">👕 Mayoristas Flores & Once</span>
+          <span class="rubro-chip">☕ Bares, Cafés & Restós</span>
+          <span class="rubro-chip">🐾 Pet Shops & Veterinarias</span>
+          <span class="rubro-chip">🦷 Consultorios & Ópticas</span>
+          <span class="rubro-chip">🏋️ Gimnasios</span>
+          <span class="rubro-chip">🚗 Talleres & Concesionarias</span>
+          <span class="rubro-chip">🏠 Inmobiliarias & Showrooms</span>
+          <span class="rubro-chip">🔧 Técnicos & Service</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPSELL CROCSCALE IA -->
+    <section id="ia">
+      <div class="container">
+        <div class="ia-banner">
+          <div>
+            <div class="pill" style="margin-bottom:12px;"><i class="fa-solid fa-robot"></i> POTENCIALO CON INTELIGENCIA ARTIFICIAL</div>
+            <h2>¿Y si cuando apoyan el celu les responde tu propio Vendedor IA 24/7?</h2>
+            <p>
+              Conectá tu placa NFC directo al <strong>Agente IA de CrocScale</strong>: responde consultas en 30 segundos con tus fotos reales, precios, cuotas, valida comprobantes por OCR y carga el pedido solo — incluso a las 3 AM.
+            </p>
+            <div class="ia-points">
+              <span>⚡ Go-Live en 48 hs</span>
+              <span>💬 WA + IG + FB unificados</span>
+              <span>🧾 OCR de comprobantes</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <a href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20probar%20la%20demo%20del%20Vendedor%20IA%20conectado%20al%20NFC%20para%20mi%20negocio." target="_blank" rel="noopener" class="btn btn-primary">
+              <i class="fa-brands fa-whatsapp"></i> Probar Demo IA Gratis
+            </a>
+            <a href="https://crocscale.com" class="btn btn-outline">
+              <i class="fa-solid fa-globe"></i> Ver Planes CrocScale IA
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Preguntas Frecuentes</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq" open>
+            <summary>¿Qué es el link dinámico y por qué conviene?</summary>
+            <p>En lugar de grabar un enlace fijo imposible de cambiar, el chip apunta a un link corto administrado que redirige a tu web, WhatsApp o Google Maps. Si el mes que viene cambiás tu número o querés apuntar a una promo nueva, actualizamos el destino de forma remota sin tocar el atril físico.</p>
+          </details>
+          <details class="faq">
+            <summary>¿El cliente necesita bajar alguna app para escanear?</summary>
+            <p>No. Todos los iPhone (desde XR/XS en adelante) y la gran mayoría de los Android leen el chip NFC apenas acercan el celular. Y si un teléfono antiguo no tiene NFC, escanea el código QR impreso en el mismo atril.</p>
+          </details>
+          <details class="faq">
+            <summary>¿Hay que pagar abono mensual por el atril NFC?</summary>
+            <p>No. Los atriles, placas y discos NFC son de <strong>pago único</strong> y quedan tuyos para siempre.</p>
+          </details>
+          <details class="faq">
+            <summary>¿Cómo son los envíos y tiempos de entrega?</summary>
+            <p>Diseñamos e imprimimos tu pedido personalizado en 24 a 48 hs hábiles. Despachamos por Moto Mensajería en el día en CABA y GBA, y por Correo/EnvíoPack a todo el país.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>🐊 CrocScale NFC · División Hardware & IA</strong> — Buenos Aires, Argentina · WhatsApp: +54 9 11 3096-0114
+    </div>
+  </footer>
+
+</body>
+</html>
