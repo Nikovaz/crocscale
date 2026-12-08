@@ -211,6 +211,59 @@
     .pack ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; flex: 1; font-size: 0.84rem; color: #cbd5e1; }
     .pack ul li i { color: var(--primary-bright); margin-right: 7px; }
 
+    /* GALERÍA DE OPCIONES Y MODELOS */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .filter-btn {
+      background: var(--bg-soft); color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--primary-bright); color: #fff; }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #031510; border-color: transparent;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .option-card {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .option-card:hover { transform: translateY(-4px); border-color: rgba(52, 211, 153, 0.45); }
+    .option-card.hidden { display: none; }
+    .option-card .pack-media {
+      margin-bottom: 0; border-radius: 0; border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .option-body {
+      padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; gap: 8px;
+    }
+    .option-body h3 { font-size: 1rem; font-weight: 800; color: #fff; }
+    .option-body p { font-size: 0.83rem; color: var(--muted); flex: 1; }
+    .option-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 6px; padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .option-tag {
+      font-size: 0.72rem; font-weight: 800; color: var(--accent);
+      background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 999px;
+    }
+    .option-cta {
+      font-size: 0.8rem; font-weight: 800; color: var(--primary-bright);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .option-cta:hover { color: #fff; }
+
     /* RUBROS CHIPS */
     .rubros-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; margin: 0 auto; }
     .rubro-chip {
@@ -262,7 +315,8 @@
       </a>
       <nav class="nav-links">
         <a href="#como-funciona">Cómo funciona</a>
-        <a href="#packs">Precios y Packs</a>
+        <a href="#packs">Packs y Precios</a>
+        <a href="#opciones">Más Modelos</a>
         <a href="#ia">Sumá Vendedor IA</a>
         <a href="#faq">Preguntas</a>
       </nav>
@@ -439,6 +493,130 @@
       </div>
     </section>
 
+    <!-- MÁS MODELOS Y OPCIONES PERSONALIZABLES -->
+    <section id="opciones">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Más Modelos y Opciones Personalizables</h2>
+          <p>Además de los 4 packs cerrados, diseñamos e imprimimos el formato que necesite tu rubro. Tocá cualquier opción para verla en grande.</p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filtrar modelos NFC">
+          <button class="filter-btn active" onclick="filterOptions('all', this)">Todos (6)</button>
+          <button class="filter-btn" onclick="filterOptions('mostrador', this)">Mostrador & Caja</button>
+          <button class="filter-btn" onclick="filterOptions('redes', this)">Redes & Ventas</button>
+          <button class="filter-btn" onclick="filterOptions('gastro', this)">Gastronomía</button>
+          <button class="filter-btn" onclick="filterOptions('personal', this)">Personal & Auto</button>
+        </div>
+
+        <div class="gallery-grid" id="options-grid">
+
+          <article class="option-card" data-cat="redes mostrador">
+            <div class="pack-media" onclick="openLightbox('img/opcion-redes-wa-ig.jpg', 'Atril 3D Redes Sociales (WhatsApp + Instagram) con NFC + QR')">
+              <img src="img/opcion-redes-wa-ig.jpg" alt="Atril 3D NFC para WhatsApp e Instagram con iconos en relieve" loading="lazy" />
+              <span class="pack-media-badge">REDES · WA + IG</span>
+            </div>
+            <div class="option-body">
+              <h3>Atril Redes (WhatsApp + Instagram)</h3>
+              <p>Sumá seguidores en Instagram y chats de WhatsApp en mostrador con logos en relieve 3D + QR.</p>
+              <div class="option-foot">
+                <span class="option-tag">Desde $24.900</span>
+                <a class="option-cta" target="_blank" rel="noopener" href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Me%20interesa%20el%20Atril%203D%20NFC%20para%20WhatsApp%20%2B%20Instagram.">
+                  <i class="fa-brands fa-whatsapp"></i> Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="option-card" data-cat="gastro mostrador">
+            <div class="pack-media" onclick="openLightbox('img/opcion-wifi-menu.jpg', 'Atril 3D WiFi + Menú Digital NFC para Bares, Cafés y Restós')">
+              <img src="img/opcion-wifi-menu.jpg" alt="Atril 3D NFC WiFi y Menú Digital para cafeterías y bares" loading="lazy" />
+              <span class="pack-media-badge">GASTRONOMÍA · WIFI</span>
+            </div>
+            <div class="option-body">
+              <h3>Atril WiFi + Menú Digital</h3>
+              <p>Tus clientes apoyan el celu en la mesa o barra y acceden directo a la carta digital o al WiFi del local.</p>
+              <div class="option-foot">
+                <span class="option-tag">Desde $24.900</span>
+                <a class="option-cta" target="_blank" rel="noopener" href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20consultar%20por%20el%20Atril%203D%20NFC%20WiFi%20%2B%20Men%C3%BA%20Digital.">
+                  <i class="fa-brands fa-whatsapp"></i> Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="option-card" data-cat="mostrador">
+            <div class="pack-media" onclick="openLightbox('img/opcion-pagos-alias.jpg', 'Atril 3D Pagos Alias / CBU / MercadoPago con NFC + QR')">
+              <img src="img/opcion-pagos-alias.jpg" alt="Atril 3D NFC para pagos por transferencia Alias y MercadoPago" loading="lazy" />
+              <span class="pack-media-badge">CAJA · ALIAS / MP</span>
+            </div>
+            <div class="option-body">
+              <h3>Atril Pagos Alias / MercadoPago</h3>
+              <p>Acelerá el cobro en caja: abre directo tu link de pago o pantalla con Alias/CBU listo para copiar.</p>
+              <div class="option-foot">
+                <span class="option-tag">Desde $24.900</span>
+                <a class="option-cta" target="_blank" rel="noopener" href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20el%20Atril%203D%20NFC%20de%20Pagos%20Alias%20%2F%20MercadoPago.">
+                  <i class="fa-brands fa-whatsapp"></i> Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="option-card" data-cat="personal redes">
+            <div class="pack-media" onclick="openLightbox('img/opcion-tarjeta-personal.jpg', 'Tarjeta Digital NFC Personalizada para Vendedores, Inmobiliarias y Profesionales')">
+              <img src="img/opcion-tarjeta-personal.jpg" alt="Tarjeta digital NFC con QR de respaldo para vendedores y profesionales" loading="lazy" />
+              <span class="pack-media-badge">PERSONAL · V-CARD</span>
+            </div>
+            <div class="option-body">
+              <h3>Tarjeta Digital NFC Personal</h3>
+              <p>Ideal inmobiliarias, vendedores y técnicos. Apoyás tu tarjeta y guardan tu contacto + catálogo al instante.</p>
+              <div class="option-foot">
+                <span class="option-tag">Desde $14.900</span>
+                <a class="option-cta" target="_blank" rel="noopener" href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20una%20Tarjeta%20Digital%20NFC%20personalizada.">
+                  <i class="fa-brands fa-whatsapp"></i> Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="option-card" data-cat="mostrador">
+            <div class="pack-media" onclick="openLightbox('img/opcion-atril-vertical-5s.jpg', 'Atril 3D Reseñas 5⭐ Vertical Compacto para mostradores chicos')">
+              <img src="img/opcion-atril-vertical-5s.jpg" alt="Atril vertical compacto 3D NFC con 5 estrellas doradas y QR" loading="lazy" />
+              <span class="pack-media-badge">COMPACTO · VERTICAL</span>
+            </div>
+            <div class="option-body">
+              <h3>Atril 5⭐ Vertical Compacto</h3>
+              <p>Versión vertical con estrellas doradas en relieve 3D. Ideal cajas chicas, barberías y consultorios.</p>
+              <div class="option-foot">
+                <span class="option-tag">Desde $22.900</span>
+                <a class="option-cta" target="_blank" rel="noopener" href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20el%20Atril%203D%20NFC%205%20Estrellas%20Vertical%20Compacto.">
+                  <i class="fa-brands fa-whatsapp"></i> Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="option-card" data-cat="personal redes">
+            <div class="pack-media" onclick="openLightbox('img/opcion-cartel-auto.jpg', 'Cartel Colgante Auto / Uber / Cabify con Zona NFC + QR personalizado')">
+              <img src="img/opcion-cartel-auto.jpg" alt="Cartel colgante para auto Uber Cabify con zona NFC y código QR" loading="lazy" />
+              <span class="pack-media-badge">AUTO · UBER / FLOTAS</span>
+            </div>
+            <div class="option-body">
+              <h3>Cartel Auto / Uber / Cabify NFC</h3>
+              <p>Colgalo en el apoyacabezas: tus pasajeros apoyan el celu en el círculo NFC y conocen tus tiendas o redes.</p>
+              <div class="option-foot">
+                <span class="option-tag">A medida</span>
+                <a class="option-cta" target="_blank" rel="noopener" href="https://wa.me/5491130960114?text=Hola%20CrocScale!%20Quiero%20un%20Cartel%20para%20Auto%20con%20NFC%20%2B%20QR%20personalizado.">
+                  <i class="fa-brands fa-whatsapp"></i> Consultar
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
     <!-- RUBROS -->
     <section>
       <div class="container">
@@ -537,6 +715,18 @@
     }
     function closeLightbox() {
       document.getElementById('lightbox').classList.remove('open');
+    }
+    function filterOptions(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('#options-grid .option-card').forEach(function(card) {
+        var cats = (card.getAttribute('data-cat') || '').split(' ');
+        if (cat === 'all' || cats.indexOf(cat) !== -1) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
     }
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') closeLightbox();
