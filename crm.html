@@ -2112,6 +2112,10 @@
             <input type="text" id="demo-category" required placeholder="Ej: Pet Shop, Ropa, Ferretería" class="form-control">
           </div>
         </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label>📞 WhatsApp de contacto (con el que nos comunicamos)</label>
+          <input type="tel" id="demo-contact-phone" inputmode="tel" placeholder="Ej: 11 7360-2640 o +54 9 11 7360-2640" class="form-control">
+        </div>
         <div class="form-group" style="margin-bottom: 14px;">
           <label style="display: flex; align-items: center; justify-content: space-between;">
             <span>System Prompt del Bot (Catálogo, Precios, Reglas de Venta) *</span>
@@ -2132,6 +2136,72 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR TELEFONO DE DEMO -->
+  <div class="modal-overlay" id="modal-demo-phone" style="display: none;" onclick="if(event.target === this) closeDemoPhoneModal()">
+    <div class="modal-content" style="max-width: 420px; width: 92%;">
+      <div class="modal-header">
+        <h3 id="modal-demo-phone-title" style="margin: 0; font-size: 1rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-phone" style="color: #10b981;"></i> Editar WhatsApp de contacto
+        </h3>
+        <button type="button" class="btn-close-modal" onclick="closeDemoPhoneModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-demo-phone" onsubmit="saveDemoPhoneModal(event)">
+        <input type="hidden" id="demo-phone-edit-id" value="">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label style="font-size: 0.8rem;">Número de WhatsApp del prospecto</label>
+          <input type="tel" id="demo-phone-edit-input" inputmode="tel" placeholder="Ej: 11 7360-2640 o +54 9 11 7360-2640" class="form-control" autocomplete="off">
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">Se sincroniza en la nube (celular y PC) y actualiza todos los botones de WhatsApp de esta demo.</div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn-secondary" onclick="closeDemoPhoneModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Guardar Número
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ENVIAR MENSAJE DEMO BOT AGENTICO -->
+  <div class="modal-overlay" id="modal-demo-bot-msg" style="display: none;" onclick="if(event.target === this) closeDemoBotMsgModal()">
+    <div class="modal-content" style="max-width: 560px; width: 94%;">
+      <div class="modal-header">
+        <h3 id="modal-demo-bot-msg-title" style="margin: 0; font-size: 1.02rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-robot" style="color: #38bdf8;"></i> Mensaje Demo Bot Agéntico
+        </h3>
+        <button type="button" class="btn-close-modal" onclick="closeDemoBotMsgModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="demo-bot-msg-id" value="">
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
+          <span>📞 WhatsApp destino</span>
+          <span id="demo-bot-msg-meta" style="font-size: 0.7rem; color: #38bdf8;"></span>
+        </label>
+        <div style="display: flex; gap: 8px;">
+          <input type="tel" id="demo-bot-msg-phone" inputmode="tel" placeholder="Ej: 11 7360-2640" class="form-control" style="flex: 1;">
+          <button type="button" class="btn-secondary" style="white-space: nowrap; font-size: 0.75rem; padding: 6px 12px;" onclick="savePhoneFromBotMsgModal()">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar tel
+          </button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
+          <span>💬 Mensaje personalizado (podés editarlo antes de mandar)</span>
+          <button type="button" onclick="regenerateDemoBotMsg()" style="background: none; border: none; color: #38bdf8; font-size: 0.72rem; cursor: pointer; font-weight: 700;">🔄 Regenerar</button>
+        </label>
+        <textarea id="demo-bot-msg-text" rows="8" class="form-control" style="font-size: 0.82rem; line-height: 1.45; resize: vertical;"></textarea>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-secondary" onclick="copyDemoBotMsg()" style="font-size: 0.8rem;">
+          <i class="fa-regular fa-copy"></i> Copiar
+        </button>
+        <button type="button" class="btn-primary" onclick="sendDemoBotMsgWhatsApp()" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 0.82rem;">
+          <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2950,17 +3020,227 @@
     const OUTREACH_MESSAGES = {"demo-alfisjeans":{"list":1,"address":"Av. Avellaneda 3056, Flores, CABA","phone":"11 2467-6691","note":"","message":"Hola equipo de Alfis Jeans! Soy Nico de CrocScale. Vi su catálogo (la camisa manga corta sarga Art. 14234 y los pantalones super relax están tremendos) y les armé una demo gratis de un vendedor con IA para WhatsApp que ya responde con sus fotos, precios y el 20% OFF por transferencia en menos de 1 min. Esta semana ando por Av. Avellaneda 3056, ¿les parece si paso 5 min a mostrárselo andando o se los mando por acá para que lo prueben?"},"demo-kalif":{"list":1,"address":"Av. Avellaneda 3096, Flores, CABA","phone":"11 4094-8098","note":"","message":"Hola Nathaly / equipo de Kalif! Soy Nico de CrocScale. Vi que manejan más de 600 artículos por curva, media caja (-5%) y caja cerrada (-10%) y les armé una demo con IA entrenada con sus escalas de precios para que responda consultas mayoristas 24/7 sin saturar a los vendedores. Ando por Av. Avellaneda 3096 esta semana, ¿paso 5 min a mostrárselo en vivo o preferís que te mande el link para probarlo ahora?"},"demo-kingtex":{"list":1,"address":"Valentín Gómez 2748, Once, CABA","phone":"11 5913-0012","note":"","message":"Hola equipo de Kingtex! Soy Nico de CrocScale. Vi su línea de remeras lisas y oversize en algodón 24.1 y 20.1 para DTF/sublimación y les armé una demo gratis de un vendedor IA que responde gramajes, precios y manda fotos directo por WhatsApp 24/7. Ando seguido por Once (Valentín Gómez 2748), ¿paso 5 min a mostrárselo andando o te paso el número para que lo pruebes desde tu celu?"},"demo-legadoazzurro":{"list":1,"address":"3 de Febrero 2818, Caseros, Bs. As.","phone":"11 6590-1103","note":"","message":"Hola equipo de Legado Azzurro! Soy Nico de CrocScale. Estuve viendo su tienda (el chino Siena y los jeans baggy Florencia/Milán) y les dejé armada una demo de vendedor IA que ya conoce sus fotos, las 3 cuotas sin interés y el 10% OFF por transferencia. Si andan por 3 de Febrero 2818 esta semana puedo pasar 5 min a mostrárselo en vivo, o si preferís te lo mando por acá para que lo testees. ¿Cómo les queda mejor?"},"demo-santos":{"list":1,"address":"Bogotá 3024, Flores, CABA","phone":"11 5023-4165","note":"","message":"Hola equipo de Santos Indumentaria! Soy Nico de CrocScale. Vi su colección sin género (modelos Alamos, Nizza, Pack x3 Gianluca) y les armé una demo de un agente de IA que ya atiende con sus fotos, precios, 3 cuotas y el 15% OFF por transferencia en menos de 1 minuto. Ando recorriendo Flores esta semana y paso por Bogotá 3024, ¿me regalás 5 min para mostrártelo en vivo o preferís probarlo directo por WhatsApp?"},"demo-blinkba":{"list":1,"address":"Felipe Vallese 3037, Flores, CABA","phone":"11 3908-2920","note":"","message":"Hola equipo de Blink Ba! Soy Nico de CrocScale. Vi su catálogo mayorista (como el Top Florence y la línea de temporada) y les preparé una demo gratis de un vendedor con IA que responde consultas, pasa precios y envía fotos 24/7 sin dejar a ninguna revendedora en visto. Esta semana ando por Felipe Vallese 3037 en Flores, ¿paso 5 min a mostrárselo andando o te lo mando por acá para que lo pruebes?"},"demo-vinson":{"list":1,"address":"Av. Campo de Mayo 6060, Villa Bosch, Bs. As.","phone":"11 3940-6883","note":"","message":"Hola equipo de Vinson! Soy Nico de CrocScale. Vi sus packs directos de fábrica (como los packs de camisas x4 y remeras micro piqué x5) y les armé una demo gratis de un vendedor IA que ya cotiza sus packs y manda fotos al instante por WhatsApp. Si les sirve puedo pasar 5 min por Campo de Mayo 6060 en Villa Bosch o te paso el acceso por acá para que lo pruebes vos mismo. ¿Qué preferís?"},"demo-lidasejeans":{"list":1,"address":"Campana 734, Flores, CABA","phone":"11 2470-6775","note":"fotos cargadas, precios a completar","message":"Hola equipo de Lidase Jeans! Soy Nico de CrocScale. Estuve viendo su web y les armé una demo de un vendedor con IA para WhatsApp e Instagram que ya tiene cargadas sus imágenes de denim (solo nos faltaría enchufar la lista de precios mayorista). Esta semana paso por Flores (Campana 734), ¿paso 5 min a mostrárselo andando en vivo?"},"demo-pasotti":{"list":1,"address":"Armenia 1551, Palermo, CABA","phone":"11 7363-3832","note":"","message":"Hola equipo de Pasotti! Soy Nico de CrocScale. Vi su línea artesanal (modelos Bologna, Litio y Puro Hielo) y les armé una demo gratis de un asesor con IA que responde en menos de 1 min con sus fotos, precios y las 6 cuotas sin interés por WhatsApp e Instagram. Ando por Palermo (Armenia 1551) esta semana, ¿te parece si paso 5 min a mostrártelo o te mando el link para probarlo?"},"demo-robertino":{"list":1,"address":"Av. Córdoba 437, Retiro, CABA","phone":"11 6572-6919","note":"","message":"Hola equipo de Robertino! Soy Nico de CrocScale. Vi su tienda online (las botas Chelsea y la línea masculina italiana) y les armé una demo gratis de un asesor IA para WhatsApp/IG que ya responde con fotos y precios de sus productos 24/7. Esta semana ando por el centro cerca de Av. Córdoba 437, ¿paso 5 min a mostrárselo en vivo o te lo mando por acá?"},"demo-supre":{"list":1,"address":"Concordia 461, Flores, CABA","phone":"11 2842-2575","note":"","message":"Hola equipo de Supré Denim! Soy Nico de CrocScale. Vi su catálogo de jeans mujer por mayor (los Wide Leg SD482/SD460 y el mínimo de $150.000) y les dejé armada una demo de un vendedor IA que responde por código, manda fotos y filtra pedidos mayoristas solo 24/7. Esta semana ando por Flores (Concordia 461), ¿paso 5 min a mostrárselo andando o preferís probarlo directo por acá?"},"demo-gabucci":{"list":1,"address":"Av. Avellaneda 2920, Flores, CABA","phone":"11 2241-0221","note":"","message":"Hola equipo de Gabucci! Soy Nico de CrocScale. Vi su catálogo familiar y la promo del 10% OFF por transferencia / compra x6, y les armé una demo gratis de un agente IA que ya responde con sus fotos y precios en menos de 1 minuto. Ando por Av. Avellaneda 2920 esta semana, ¿te parece si paso 5 min a mostrárselo en vivo o te lo paso por WhatsApp para que lo pruebes?"},"demo-retrodenim":{"list":1,"address":"Helguera 541, Flores, CABA","phone":"11 2458-0954","note":"25 fotos cargadas, precios a completar","message":"Hola equipo de Retro Denim! Soy Nico de CrocScale. Vi su catálogo en la web (como la Bermuda Baggy 0206-RB) y el mínimo de 10 prendas surtidas, y ya les armé una demo de vendedor IA con 25 fotos reales de sus prendas (solo falta sumarle su lista de precios). Esta semana paso por Helguera 541 en Flores, ¿me das 5 min para mostrártelo andando?"},"demo-mydriasis":{"list":1,"address":"Argerich 509, Flores, CABA","phone":"11 5048-3944","note":"","message":"Hola equipo de Mydriasis! Soy Nico de CrocScale. Vi su línea streetwear (las remeras, chombas y bermudas pinzadas con 10% OFF transferencia) y les armé una demo gratis de un vendedor IA que ya tiene 25 fotos y precios reales suyos para atender consultas 24/7. Ando por Argerich 509 en Flores esta semana, ¿paso 5 min a mostrárselo en vivo o te lo paso por acá?"},"demo-belabatta":{"list":1,"address":"Juan Agustín García 1970, CABA","phone":"11 6848-7270","note":"","message":"Hola equipo de Be.Labatta! Soy Nico de CrocScale. Vi su colección de batas (Nita, Ailén, Ori, Boho) con las 3 cuotas sin interés y el 40% OFF por transferencia, y les armé una demo gratis de una asesora con IA que ya responde con sus fotos y calcula el descuento al toque. Puedo pasar 5 min por J. A. García 1970 esta semana o mandártelo por WhatsApp para que lo pruebes. ¿Qué te queda mejor?"},"demo-amsterdamn":{"list":1,"address":"Fragata Presidente Sarmiento 1685, CABA","phone":"11 2308-4535","note":"","message":"Hola equipo de Amsterdamn! Soy Nico de CrocScale. Vi su tienda (como la Remera Pima Silver) con las 3 cuotas y el 10% OFF por transferencia, y les armé una demo gratis de un vendedor IA que responde con sus fotos y precios en menos de 1 min. Esta semana ando cerca de Fragata Sarmiento 1685, ¿paso 5 min a mostrárselo andando o preferís probarlo directo por acá?"},"demo-laslocas":{"list":1,"address":"Bogotá 3054, Flores, CABA","phone":"11 3850-2500","note":"","message":"Hola equipo de Las Locas Jeans! Soy Nico de CrocScale. Vi su catálogo de denim (como el Clásico Walker), las 3 cuotas y el mínimo mayorista de $250.000, y les dejé lista una demo de un vendedor IA que atiende consultas con sus fotos y precios 24/7. Esta semana paso por Bogotá 3054 en Flores, ¿paso 5 min a mostrárselo en vivo o te mando el link para probarlo?"},"demo-kimeika":{"list":1,"address":"Helguera 448, Flores, CABA","phone":"11 4611-3000","note":"","message":"Hola equipo de Kimeika! Soy Nico de CrocScale. Vi su colección en la web (como el Capri Jort), las 3 cuotas sin interés y el 15% OFF por transferencia, y les armé una demo gratis de una asesora IA con 24 fotos y precios reales suyos. Ando por Helguera 448 en Flores esta semana, ¿paso 5 min a mostrárselo andando o te lo mando por WhatsApp?"},"demo-batuk":{"list":1,"address":"Av. Avellaneda 2980, Flores, CABA","phone":"11 6607-4663","note":"","message":"Hola equipo de Batuk! Soy Nico de CrocScale. Vi su catálogo online con 3 cuotas sin interés y 10% OFF por transferencia, y les armé una demo gratis de un vendedor con IA que responde consultas de talles, manda fotos y cotiza envíos 24/7. Esta semana ando por Av. Avellaneda 2980, ¿paso 5 min a mostrárselo en vivo o preferís probarlo por acá?"},"demo-beerseba":{"list":1,"address":"Campana 711, Flores, CABA","phone":"11 2338-4312","note":"","message":"Hola equipo de Beerseba! Soy Nico de CrocScale. Vi su catálogo mayorista de talles grandes (como la Blusa Lino Bordado) y les dejé armada una demo gratis de un vendedor IA que ya tiene 25 fotos y precios suyos para responder al instante en WhatsApp e Instagram. Esta semana ando por Campana 711 en Flores, ¿paso 5 min a mostrárselo andando?"},"demo-reycondo":{"list":1,"address":"Av. Avellaneda 3548 Local 2, Flores, CABA","phone":"11 5832-5227","note":"","message":"Hola equipo de Reycondo! Soy Nico de CrocScale. Vi su catálogo Verano 2027 (como el Enterito Art. 9612) y les armé una demo gratis de un vendedor IA con 25 fotos y precios reales suyos que responde consultas mayoristas en menos de 1 minuto. Esta semana ando por Av. Avellaneda 3548, ¿paso 5 min por el Local 2 a mostrárselo andando o te lo paso por acá?"},"demo-puntolimite":{"list":1,"address":"Charcas 3625, Lomas del Mirador, Bs. As.","phone":"11 7742-2770","note":"","message":"Hola equipo de Punto Límite / Punto Sporty! Soy Nico de CrocScale. Vi su tienda con las 6 cuotas sin interés, el 20% OFF por transferencia y envíos en el día, y les armé una demo gratis de un vendedor IA con sus fotos y precios reales. ¿Te parece si paso 5 min por Charcas 3625 en Lomas del Mirador a mostrárselo o te paso el acceso por WhatsApp para que lo pruebes ahora?"},"demo-newday":{"list":1,"address":"Concordia 208, Flores, CABA","phone":"11 5586-7792","note":"","message":"Hola equipo de New Day! Soy Nico de CrocScale. Vi su catálogo (como la Camisa Court) con 3 cuotas sin interés, 15% OFF transferencia y envío gratis desde $120.000, y les armé una demo de un vendedor IA con 25 fotos reales suyas. Esta semana ando por Flores (Concordia 208), ¿paso 5 min a mostrárselo en vivo o te lo mando por acá?"},"demo-giusto":{"list":1,"address":"Argerich 775, Flores, CABA","phone":"11 2460-2978","note":"","message":"Hola equipo de Giusto Denim! Soy Nico de CrocScale. Vi su catálogo (como la Camisa de Lino Cuello Mao Art. 1659) y las 3 cuotas sin interés, y les armé una demo gratis de un vendedor IA para WhatsApp e Instagram con sus fotos y precios reales. Esta semana paso por Argerich 775 en Flores, ¿me das 5 min para mostrártelo funcionando?"},"demo-sinless":{"list":1,"address":"Av. Avellaneda 3054, Flores, CABA","phone":"11 6966-7297","note":"","message":"Hola equipo de Sinless By Mch! Soy Nico de CrocScale. Vi su tienda online (como la Chomba Riviera) con 3 cuotas sin interés y les armé una demo gratis de un vendedor con IA que responde consultas con sus fotos y precios 24/7. Ando por Av. Avellaneda 3054 esta semana, ¿paso 5 min a mostrárselo en vivo o preferís probarlo directo por acá?"},"demo-thesellection":{"list":1,"address":"Olazábal 1815, Belgrano, CABA","phone":"11 2525-0907","note":"Catálogo Noviembre 84 págs + precios USD + cita Belgrano","message":"Hola equipo de The Sellection! Soy Nico de CrocScale. Cargué su catálogo de Noviembre completo (LV Neverfull/Keepall, Gucci Ophidia/Jackie, Chanel Classic Flap con precios en USD, cotización blue, contra entrega CABA/Zona Norte y citas al showroom de Belgrano) en una demo gratis de una asesora IA 24/7. Esta semana ando por Belgrano (Olazábal 1815), ¿paso 5 min a mostrárselo o te paso el número para que la pruebes ahora?"},"demo-posto5":{"list":2,"address":"Flores, CABA","phone":"11 3285-8157","note":"","message":"Hola equipo de Posto 5! Soy Nico de CrocScale. Vi su línea de hombre y talles grandes (los buzos rústicos, remeras oversize y el envío gratis desde $150.000) y les armé una demo gratis de un vendedor con IA para WhatsApp que ya responde con sus fotos, precios y las 3 cuotas sin interés en menos de 1 min. ¿Te paso el acceso por acá para que lo pruebes con tus propios productos?"},"demo-urbanwear":{"list":2,"address":"San Isidro, Bs. As.","phone":"11 7360-2640","note":"","message":"Hola equipo de Urbanwear! Soy Nico de CrocScale. Vi su tienda (los jeans Bootcut Blacky/Sheldon, 6 cuotas sin interés y 15% OFF por transferencia) y les dejé armada una demo gratis de un vendedor IA con 21 fotos y precios reales suyos que atiende WhatsApp e Instagram 24/7. ¿Te mando el acceso por acá para que lo pruebes en 2 minutos?"},"demo-ylovers":{"list":2,"address":"CABA","phone":"11 4141-6041","note":"","message":"Hola equipo de Ylovers! Soy Nico de CrocScale. Vi su tienda online (como el Short Tabi y las 6 cuotas sin interés) y les armé una demo gratis de una asesora IA para WhatsApp e Instagram que responde con sus fotos y precios en menos de 1 minuto. ¿Querés que te pase el acceso por acá para que la pruebes en vivo?"},"demo-blacklines":{"list":2,"address":"CABA","phone":"11 6419-7508","note":"12 fotos cargadas, precios a completar","message":"Hola equipo de Black Lines! Soy Nico de CrocScale. Vi su catálogo en la web (como el Pantalón Aruba Crudo) y ya les armé una demo de un vendedor IA para WhatsApp e Instagram con 12 fotos reales de sus prendas (solo falta sumarle sus precios). ¿Te lo muestro andando en una llamada corta de 10 min o te mando un video por acá?"},"demo-priority":{"list":1,"address":"Flores, CABA","phone":"11 2405-1065","note":"Web + precios + 11 fotos reales cargadas","message":"Hola equipo de Priority Brand! Soy Nico de CrocScale. Vi su catálogo mayorista (como la Bermuda de Lino Art. 48024 y el Blazer Sastrero Art. 43021) y les armé una demo gratis de un vendedor con IA para WhatsApp que responde con sus fotos, códigos y precios en menos de 1 minuto. Esta semana ando por Flores, ¿paso 5 min a mostrárselo andando o te paso el acceso por acá para que lo pruebes?"},"demo-ward":{"list":1,"address":"7 Sucursales (CABA y GBA)","phone":"11 7849-2022","note":"25 prendas + precios + 6 cuotas + envío gratis","message":"Hola equipo de Ward Oficial! Soy Nico de CrocScale. Vi su tienda online (camisas Mónaco/Marbella, bermudas Baggy Levy, envío gratis desde $100k y 6 cuotas desde $150k) y les armé una demo gratis de un vendedor IA omnicanal para WhatsApp e Instagram que atiende consultas de sus 7 sucursales 24/7 con fotos y precios reales. ¿Querés que te pase el acceso por acá para probarlo en 2 minutos o coordinamos una visita corta?"},"demo-ilicito":{"list":1,"address":"Flores, CABA","phone":"11 3000-0475","note":"24 jeans + precios + mínimo $150.000","message":"Hola equipo de Ilícito Denim! Soy Nico de CrocScale. Vi su web mayorista (Wide Leg Marx/Jacob, Straight Sky Line y el mínimo de $150.000) y les armé una demo gratis de un vendedor con IA que ya tiene 24 modelos con fotos y precios reales suyos para atender consultas 24/7. Ando por Flores esta semana, ¿paso 5 min a mostrárselo andando o te mando el link por acá?"},"demo-ldn":{"list":2,"address":"Showroom CABA","phone":"11 7677-6021","note":"Carteras luxury + 20% OFF transf + 3 cuotas","message":"Hola equipo de LDN Shop Showroom! Soy Nico de CrocScale. Vi su tienda online (carteras LV, Tote YSL, Goyard con 20% OFF por transferencia y 3 cuotas sin interés) y les armé una demo gratis de una asesora con IA para WhatsApp e Instagram que manda fotos HD y cotiza al instante 24/7. ¿Te paso el acceso por acá para que la pruebes en vivo?"},"demo-lavasca":{"list":1,"address":"Flores, CABA","phone":"11 2583-5662","note":"25 prendas + precios + 20% OFF transf + 3 cuotas","message":"Hola equipo de La Vasca Jeans! Soy Nico de CrocScale. Vi su tienda (el Ambo Sastrero, Remeras Infinite/Les Gars, 20% OFF transferencia y 3 cuotas sin interés) y les armé una demo gratis de una vendedora IA con 25 fotos y precios reales suyos para WhatsApp e Instagram. Esta semana ando por Flores, ¿paso 5 min a mostrárselo andando o te lo mando por acá?"},"demo-reducit":{"list":1,"address":"Rojas 601, Caballito, CABA","phone":"11 3117-2409","note":"25 fajas/chalecos + precios reales cargados","message":"Hola equipo de Redufit! Soy Nico de CrocScale. Vi su web (la Faja Térmica Moriah, el Chaleco Neotex Ruah y los correctores Kezia) y les armé una demo gratis de un asesor IA para WhatsApp que explica talles, manda fotos reales y cierra ventas 24/7. Esta semana ando cerca de Rojas 601 en Caballito, ¿paso 5 min a mostrárselo en vivo o te lo paso por acá?"},"demo-elitecarg":{"list":1,"address":"Monteagudo 487, Parque Patricios, CABA","phone":"11 3936-6006","note":"13 fotos de MercadoLibre + regla mayorista +IVA","message":"Hola equipo de Elifec! Soy Nico de CrocScale. Vi sus packs mayoristas en Mercado Libre (remeras de algodón peinado y packs x5 Art. 9002) y les armé una demo gratis de un vendedor IA que muestra fotos, filtra modelos/cantidades y cotiza mayorista + IVA en menos de 1 minuto por WhatsApp. Esta semana paso cerca de Monteagudo 487, ¿me das 5 min para mostrártelo andando o te lo mando por acá?"},"demo-thecircle":{"list":2,"address":"CABA","phone":"11 3832-1859","note":"Catálogo web conectado (precios a completar)","message":"Hola equipo de The Circle Boutique! Soy Nico de CrocScale. Vi su catálogo online con stock disponible y les dejé armada una demo gratis de una asesora con IA para WhatsApp e Instagram que ya muestra sus fotos reales 24/7 (solo falta sumarle su lista de precios). ¿Te paso el acceso por acá para que la pruebes en 2 minutos?"},"demo-baccana":{"list":1,"address":"Cuenca 773 / Morón 3099, Flores, CABA","phone":"11 4937-1026","note":"Catálogo PDF 2026 completo con precios reales","message":"Hola equipo de Baccana! Soy Nico de CrocScale. Cargué su Catálogo 2026 completo (Top Itaty, Arya, Corset Amira, colores disponibles y precios desde $7.990) en una demo gratis de un vendedor IA para WhatsApp que responde stock, colores y arma pedidos mayoristas en segundos. Esta semana paso por Cuenca 773 en Flores, ¿me regalás 5 min para mostrártelo andando o te paso el acceso por acá?"},"demo-kurban":{"list":2,"address":"Flores, CABA","phone":"11 2459-5911","note":"Fotos reales de @kurbanind_ (web caída)","message":"Hola equipo de Kurban! Soy Nico de CrocScale. Vi su colección Summer 2027 en Instagram (@kurbanind_) y les armé una demo gratis de un vendedor con IA para WhatsApp e Instagram con fotos reales de sus prendas (solo falta sumarle su lista de precios). ¿Te paso el acceso por acá para que lo pruebes en 2 minutos?"},"demo-lend":{"list":1,"address":"Av. Avellaneda 3483, Flores, CABA","phone":"11 4992-5533","note":"Fotos IG + mínimo 4 prendas","message":"Hola equipo de LEND! Soy Nico de CrocScale. Vi que son fabricantes en Av. Avellaneda 3483 con mínimo de 4 prendas mayorista y les armé una demo gratis de un vendedor con IA para WhatsApp e Instagram que manda sus fotos de catálogo y filtra pedidos mayoristas 24/7. Esta semana paso por Avellaneda 3483, ¿me das 5 min para mostrártelo andando o te lo mando por acá?"},"demo-textilrodas":{"list":1,"address":"Bacacay 3358, Flores, CABA","phone":"11 2473-6909","note":"Fotos IG @textilrodas (Jean, Gabardina y Lienzo)","message":"Hola equipo de Textil Rodas! Soy Nico de CrocScale. Vi su Instagram (@textilrodas) con sus telas de jean, gabardina y lienzo y les armé una demo gratis de un asesor IA para WhatsApp que responde consultas de talleres/marcas por tipo de tela y rollos 24/7. Esta semana paso por Bacacay 3358 en Flores, ¿paso 5 min a mostrárselo andando o te paso el acceso por acá?"},"demo-westmen":{"list":1,"address":"Argerich 571, Flores, CABA","phone":"11 2310-8631","note":"Fotos IG @westmenok + horarios 8-17hs","message":"Hola equipo de Westmen! Soy Nico de CrocScale. Vi su colección Summer 27 de fabricación propia en Instagram (@westmenok) y les armé una demo gratis de un vendedor con IA para WhatsApp que muestra sus prendas, informa horarios (Lun-Vie 8 a 17hs) y arma pedidos mayoristas 24/7. Esta semana paso por Argerich 571 en Flores, ¿me regalás 5 min para mostrártelo andando o te lo paso por acá?"},"demo-imperia":{"list":1,"address":"Bacacay 2960 Galería La Ribera Local 2, Flores","phone":"11 3513-5005","note":"Fotos IG + mínimo 10 prendas","message":"Hola equipo de Imperia! Soy Nico de CrocScale. Vi su línea masculina mayorista (@imperia.indumentaria) y el mínimo de 10 prendas en Galería La Ribera, y les armé una demo gratis de un vendedor con IA para WhatsApp que filtra el mínimo mayorista, manda fotos y toma pedidos 24/7. Esta semana paso por Bacacay 2960 Local 2, ¿paso 5 min a mostrárselo en vivo o te lo mando por acá?"},"demo-rosental":{"list":1,"address":"Flores, CABA","phone":"11 2481-6329","note":"Fotos IG @rosenthal.company (Cinturones & Accesorios)","message":"Hola equipo de Rosenthal & Co! Soy Nico de CrocScale. Vi su Instagram (@rosenthal.company) y el desarrollo de colecciones de cinturones y accesorios, y les armé una demo gratis de un asesor IA para WhatsApp e Instagram que atiende marcas/mayoristas y manda fotos 24/7. Esta semana ando por Flores, ¿paso 5 min a mostrárselo andando o te mando el acceso por acá?"},"demo-onfleek":{"list":2,"address":"CABA (Envíos a todo el país)","phone":"11 5040-5152","note":"Fotos IG @onfleek_ba (Streetwear USA)","message":"Hola equipo de On Fleek! Soy Nico de CrocScale. Vi su perfil de Streetwear USA (@onfleek_ba) y la comunidad de +6.000 personas, y les armé una demo gratis de un vendedor con IA para WhatsApp e Instagram que manda fotos de los drops y responde consultas de talles y envíos 24/7. ¿Te paso el acceso por acá para probarlo en 2 minutos?"}};
     let outreachSentLocal = {};
     try { outreachSentLocal = JSON.parse(localStorage.getItem('crocscale_outreach_sent') || '{}'); } catch (e) { outreachSentLocal = {}; }
+    let demoPhonesLocal = {};
+    try { demoPhonesLocal = JSON.parse(localStorage.getItem('crocscale_demo_phones') || '{}'); } catch (e) { demoPhonesLocal = {}; }
     const outreachOpen = {};
 
     function getOutreachSentAt(item) {
       return (item && item.outreach_sent_at) || outreachSentLocal[item && item.id] || null;
     }
 
-    function outreachWspUrl(o) {
-      let digits = String(o.phone || '').replace(/[^0-9]/g, '');
+    function getDemoPhone(item) {
+      if (!item) return '';
+      const fromDb = String(item.contact_phone || '').trim();
+      if (fromDb) return fromDb;
+      const fromLocal = String(demoPhonesLocal[item.id] || '').trim();
+      if (fromLocal) return fromLocal;
+      const o = OUTREACH_MESSAGES[item.id];
+      if (o && o.phone) return String(o.phone).trim();
+      const promptMatch = String(item.system_prompt || '').match(/WhatsApp Oficial:\**\s*([+\d][\d\s-]{6,20})/i);
+      return promptMatch ? promptMatch[1].trim() : '';
+    }
+
+    function formatWaDigits(phone) {
+      let digits = String(phone || '').replace(/[^0-9]/g, '');
       if (!digits) return '';
+      if (digits.startsWith('0')) digits = digits.replace(/^0+/, '');
       if (!digits.startsWith('54')) digits = '549' + digits;
-      return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(o.message || '');
+      return digits;
+    }
+
+    function buildWaUrl(phone, text) {
+      const digits = formatWaDigits(phone);
+      if (!digits) return '';
+      return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text || '');
+    }
+
+    function outreachWspUrl(item, o) {
+      const phone = getDemoPhone(item) || (o && o.phone) || '';
+      return buildWaUrl(phone, (o && o.message) || '');
+    }
+
+    function parseDemoCatalogInfo(item) {
+      const prompt = String((item && item.system_prompt) || '');
+      const photoMatches = prompt.match(/📸\s*FOTO:\s*https?:\/\/\S+/gi) || [];
+      const photoCount = photoMatches.length;
+
+      const products = [];
+      const lineRegex = /^\s*\d+\.\s*\*\*([^*]+?)\*\*\s*:?\s*(.*)$/gm;
+      let m;
+      while ((m = lineRegex.exec(prompt)) !== null) {
+        let rawName = String(m[1] || '').replace(/:$/, '').trim();
+        const rest = String(m[2] || '').trim();
+        if (!rawName || /^(instagram|prenda\s*\d+|drop\s+)/i.test(rawName)) continue;
+        // Limpiar códigos SKU tipo "1090HBO0 - " al principio para que suene más natural
+        const cleanName = rawName.replace(/^[A-Z0-9]{4,10}\s*[-–]\s*/i, '').trim() || rawName;
+        const hasPlaceholderPrice = /precio\s*xxx/i.test(rest);
+        const priceMatch = !hasPlaceholderPrice ? rest.match(/\$\s*[\d.,]+(?:\s*(?:USD|ARS))?/i) : null;
+        products.push({
+          name: cleanName,
+          price: priceMatch ? priceMatch[0].replace(/\s+/g, '') : null
+        });
+      }
+
+      const pricedCount = products.filter(p => p.price).length;
+      return {
+        photoCount,
+        totalProducts: products.length,
+        pricedCount,
+        highlights: products.slice(0, 3)
+      };
+    }
+
+    function buildDemoBotPitchMessage(item) {
+      const brand = (item && item.brand_name) || 'tu tienda';
+      const category = (item && item.category) || '';
+      const info = parseDemoCatalogInfo(item);
+
+      let catalogLine = '';
+      if (info.highlights.length > 0 && info.pricedCount > 0) {
+        const examples = info.highlights.slice(0, 2).map(p => p.price ? `${p.name} (${p.price})` : p.name).join(', ');
+        const extra = info.totalProducts > 2 ? ` y ${info.totalProducts - 2} productos más` : '';
+        const mediaText = info.photoCount > 0 ? 'imágenes y precios reales' : 'precios reales';
+        catalogLine = `Ya tengo cargada la info de *${brand}* con sus ${mediaText} (por ejemplo: ${examples}${extra}) para responder consultas y mostrar el catálogo al instante.`;
+      } else if (info.highlights.length > 0 && info.photoCount > 0) {
+        const examples = info.highlights.slice(0, 2).map(p => p.name).join(', ');
+        catalogLine = `Ya tengo cargados productos de *${brand}* con sus imágenes reales (como ${examples}${info.totalProducts > 2 ? ` y ${info.totalProducts - 2} más` : ''}), listo para mostrar fotos y sumarles su lista de precios al instante.`;
+      } else if (info.photoCount > 0) {
+        catalogLine = `Ya tengo cargada la info de *${brand}*${category ? ` (${category})` : ''} con ${info.photoCount} imágenes reales de sus productos, listo para atender consultas y mostrar catálogo con fotos y precios.`;
+      } else {
+        catalogLine = `Ya estoy entrenado con la info de *${brand}*${category ? ` (${category})` : ''} para responder sobre su tienda, mostrar productos con imágenes y precios, y tomar pedidos 24/7.`;
+      }
+
+      return `¡Hola equipo de ${brand}! 👋 Soy el Demo Bot Agéntico de CrocScale IA.\n\nPreguntame cualquier cosa — entiendo audio, imágenes y texto 🎙️📸💬.\n\n${catalogLine}\n\n¡Probame ahora mandándome un audio, una foto o preguntándome por cualquier producto de tu tienda! 🚀`;
+    }
+
+    function renderDemoContactBar(item) {
+      const phone = getDemoPhone(item);
+      const idAttr = escapeJsAttr(item.id);
+      return `
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0 4px; padding: 6px 9px; background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 9px; flex-wrap: wrap;">
+          <div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">
+            <span style="font-size: 0.74rem; color: ${phone ? '#e2e8f0' : '#94a3b8'}; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              📞 ${phone ? escapeHtml(phone) : 'Sin número'}
+            </span>
+            <button type="button" onclick="openDemoPhoneModal('${idAttr}')" title="Editar número con el que nos comunicamos" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; border-radius: 6px; padding: 2px 7px; font-size: 0.68rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+              <i class="fa-solid fa-pen" style="font-size: 0.62rem;"></i> Editar tel
+            </button>
+          </div>
+          <button type="button" onclick="openDemoBotMsgModal('${idAttr}')" title="Enviar presentación del Demo Bot Agéntico por WhatsApp" style="background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.22)); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc; border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+            <i class="fa-solid fa-robot"></i> Enviar Demo Bot
+          </button>
+        </div>
+      `;
+    }
+
+    function openDemoPhoneModal(id) {
+      const item = demoPromptsList.find(d => String(d.id) === String(id));
+      if (!item) return;
+      document.getElementById('demo-phone-edit-id').value = item.id;
+      document.getElementById('demo-phone-edit-input').value = getDemoPhone(item);
+      document.getElementById('modal-demo-phone-title').innerHTML = `<i class="fa-solid fa-phone" style="color: #10b981;"></i> WhatsApp: ${escapeHtml(item.brand_name)}`;
+      document.getElementById('modal-demo-phone').style.display = 'flex';
+      setTimeout(() => document.getElementById('demo-phone-edit-input').focus(), 50);
+    }
+
+    function closeDemoPhoneModal() {
+      document.getElementById('modal-demo-phone').style.display = 'none';
+    }
+
+    async function persistDemoPhone(id, rawPhone) {
+      const cleanPhone = String(rawPhone || '').trim();
+      const item = demoPromptsList.find(d => String(d.id) === String(id));
+      if (item) item.contact_phone = cleanPhone || null;
+      if (OUTREACH_MESSAGES[id] && cleanPhone) OUTREACH_MESSAGES[id].phone = cleanPhone;
+
+      if (cleanPhone) demoPhonesLocal[id] = cleanPhone; else delete demoPhonesLocal[id];
+      localStorage.setItem('crocscale_demo_phones', JSON.stringify(demoPhonesLocal));
+      localStorage.setItem('crocscale_demo_prompts', JSON.stringify(demoPromptsList));
+      renderDemoCards();
+
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from('demo_prompts')
+            .update({ contact_phone: cleanPhone || null, updated_at: new Date().toISOString() })
+            .eq('id', id);
+          if (error) throw error;
+          showToast(cleanPhone ? `📞 Número actualizado en la nube: ${cleanPhone}` : '📞 Número borrado (nube OK)');
+          return true;
+        } catch (err) {
+          console.error('Error syncing contact_phone:', err);
+          showToast('⚠️ Número guardado local (error nube: ' + (err.message || 'sin conexión') + ')', true);
+          return false;
+        }
+      }
+      showToast(cleanPhone ? `📞 Número guardado: ${cleanPhone}` : '📞 Número borrado');
+      return true;
+    }
+
+    async function saveDemoPhoneModal(e) {
+      e.preventDefault();
+      const id = document.getElementById('demo-phone-edit-id').value.trim();
+      const phone = document.getElementById('demo-phone-edit-input').value.trim();
+      closeDemoPhoneModal();
+      await persistDemoPhone(id, phone);
+    }
+
+    function openDemoBotMsgModal(id) {
+      const item = demoPromptsList.find(d => String(d.id) === String(id));
+      if (!item) return;
+      const info = parseDemoCatalogInfo(item);
+      document.getElementById('demo-bot-msg-id').value = item.id;
+      document.getElementById('demo-bot-msg-phone').value = getDemoPhone(item);
+      document.getElementById('demo-bot-msg-text').value = buildDemoBotPitchMessage(item);
+      document.getElementById('modal-demo-bot-msg-title').innerHTML = `<i class="fa-solid fa-robot" style="color: #38bdf8;"></i> Demo Bot: ${escapeHtml(item.brand_name)}`;
+      const parts = [];
+      if (info.totalProducts > 0) parts.push(`📦 ${info.totalProducts} prods`);
+      if (info.photoCount > 0) parts.push(`📸 ${info.photoCount} fotos`);
+      if (info.pricedCount > 0) parts.push(`💲 con precios`);
+      document.getElementById('demo-bot-msg-meta').textContent = parts.join(' • ') || 'Tienda cargada';
+      document.getElementById('modal-demo-bot-msg').style.display = 'flex';
+    }
+
+    function closeDemoBotMsgModal() {
+      document.getElementById('modal-demo-bot-msg').style.display = 'none';
+    }
+
+    function regenerateDemoBotMsg() {
+      const id = document.getElementById('demo-bot-msg-id').value.trim();
+      const item = demoPromptsList.find(d => String(d.id) === String(id));
+      if (!item) return;
+      document.getElementById('demo-bot-msg-text').value = buildDemoBotPitchMessage(item);
+      showToast('🔄 Mensaje regenerado desde el catálogo de ' + item.brand_name);
+    }
+
+    async function savePhoneFromBotMsgModal() {
+      const id = document.getElementById('demo-bot-msg-id').value.trim();
+      const phone = document.getElementById('demo-bot-msg-phone').value.trim();
+      await persistDemoPhone(id, phone);
+    }
+
+    function copyDemoBotMsg() {
+      const text = document.getElementById('demo-bot-msg-text').value.trim();
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast('📋 Mensaje del Demo Bot copiado'));
+    }
+
+    async function sendDemoBotMsgWhatsApp() {
+      const id = document.getElementById('demo-bot-msg-id').value.trim();
+      const phone = document.getElementById('demo-bot-msg-phone').value.trim();
+      const text = document.getElementById('demo-bot-msg-text').value.trim();
+      const item = demoPromptsList.find(d => String(d.id) === String(id));
+
+      if (!phone || !formatWaDigits(phone)) {
+        showToast('⚠️ Cargá primero el número de WhatsApp destino', true);
+        document.getElementById('demo-bot-msg-phone').focus();
+        return;
+      }
+      if (item && phone !== getDemoPhone(item)) {
+        await persistDemoPhone(id, phone);
+      }
+      const url = buildWaUrl(phone, text);
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function renderOutreachBlock(item) {
@@ -2971,7 +3251,8 @@
         ? '✅ Enviado ' + new Date(sentAt).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
         : '⏳ Sin enviar';
       const sentColor = sentAt ? '#10b981' : '#fbbf24';
-      const wspUrl = outreachWspUrl(o);
+      const currentPhone = getDemoPhone(item) || o.phone || '';
+      const wspUrl = outreachWspUrl(item, o);
       const idAttr = escapeJsAttr(item.id);
       return `
         <details class="outreach-box" ${outreachOpen[item.id] ? 'open' : ''} ontoggle="outreachOpen['${idAttr}'] = this.open" style="margin: 8px 0; background: rgba(255,255,255,0.03); border: 1px solid ${sentColor}55; border-radius: 10px; padding: 8px 10px;">
@@ -2980,7 +3261,7 @@
             <span style="color: ${sentColor}; font-size: 0.72rem;">${sentLabel}</span>
           </summary>
           <div style="font-size: 0.7rem; color: var(--text-muted); margin: 8px 0 4px;">
-            ${o.list === 1 ? '📍' : '🌐'} ${escapeHtml(o.address)} • 📞 ${escapeHtml(o.phone)}${o.note ? ' • <em>' + escapeHtml(o.note) + '</em>' : ''}
+            ${o.list === 1 ? '📍' : '🌐'} ${escapeHtml(o.address)} • 📞 ${escapeHtml(currentPhone)}${o.note ? ' • <em>' + escapeHtml(o.note) + '</em>' : ''}
           </div>
           <div style="white-space: pre-wrap; font-size: 0.78rem; line-height: 1.4; color: #e5e7eb; background: rgba(0,0,0,0.25); border-radius: 8px; padding: 8px;">${escapeHtml(o.message)}</div>
           <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center;">
@@ -3024,7 +3305,8 @@
         }
       }
 
-      if (checked && o && o.phone && o.message) {
+      const activePhone = getDemoPhone(item) || (o && o.phone) || '';
+      if (checked && o && activePhone && o.message) {
         try {
           const res = await fetch('https://n8n.totodrilo.cloud/webhook/crocscale-log-outreach', {
             method: 'POST',
@@ -3032,7 +3314,7 @@
             body: JSON.stringify({
               id: String(id),
               brand_name: (item && item.brand_name) || String(id),
-              phone: o.phone,
+              phone: activePhone,
               message: o.message
             })
           });
@@ -3170,6 +3452,7 @@
             </div>
           </div>
           <div class="demo-prompt-preview">${escapeHtml((item.system_prompt || '').slice(0, 220))}...</div>
+          ${renderDemoContactBar(item)}
           ${renderOutreachBlock(item)}
           <div class="demo-card-actions">
             ${item.is_active ? `
@@ -3260,6 +3543,15 @@
     window.copyDemoPrompt = copyDemoPrompt;
     window.deleteDemoPrompt = deleteDemoPrompt;
     window.activateDemoPrompt = activateDemoPrompt;
+    window.openDemoPhoneModal = openDemoPhoneModal;
+    window.closeDemoPhoneModal = closeDemoPhoneModal;
+    window.saveDemoPhoneModal = saveDemoPhoneModal;
+    window.openDemoBotMsgModal = openDemoBotMsgModal;
+    window.closeDemoBotMsgModal = closeDemoBotMsgModal;
+    window.regenerateDemoBotMsg = regenerateDemoBotMsg;
+    window.savePhoneFromBotMsgModal = savePhoneFromBotMsgModal;
+    window.copyDemoBotMsg = copyDemoBotMsg;
+    window.sendDemoBotMsgWhatsApp = sendDemoBotMsgWhatsApp;
 
     function openNewDemoModal(prefillBrand, prefillCategory) {
       if (prefillBrand && typeof demoPromptsList !== 'undefined') {
@@ -3277,6 +3569,7 @@
       document.getElementById('demo-prompt-id').value = '';
       document.getElementById('demo-brand-name').value = prefillBrand || '';
       document.getElementById('demo-category').value = prefillCategory || '';
+      document.getElementById('demo-contact-phone').value = '';
       document.getElementById('demo-system-prompt').value = '';
       document.getElementById('demo-set-active').checked = true;
       document.getElementById('modal-demo-title').innerHTML = '<i class="fa-solid fa-robot" style="color: var(--primary);"></i> Nueva Marca Demo';
@@ -3294,6 +3587,7 @@
       document.getElementById('demo-prompt-id').value = item.id;
       document.getElementById('demo-brand-name').value = item.brand_name;
       document.getElementById('demo-category').value = item.category || '';
+      document.getElementById('demo-contact-phone').value = getDemoPhone(item);
       document.getElementById('demo-system-prompt').value = item.system_prompt;
       document.getElementById('demo-set-active').checked = !!item.is_active;
       document.getElementById('modal-demo-title').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Editar Demo: ${escapeHtml(item.brand_name)}`;
@@ -3305,6 +3599,7 @@
       const id = document.getElementById('demo-prompt-id').value.trim();
       const brandName = document.getElementById('demo-brand-name').value.trim();
       const category = document.getElementById('demo-category').value.trim() || 'General';
+      const contactPhone = (document.getElementById('demo-contact-phone')?.value || '').trim();
       const prompt = document.getElementById('demo-system-prompt').value.trim();
       const setActive = document.getElementById('demo-set-active').checked;
 
@@ -3323,14 +3618,24 @@
       }
 
       const existingIdx = demoPromptsList.findIndex(d => String(d.id) === String(targetId));
+      const prevItem = existingIdx !== -1 ? demoPromptsList[existingIdx] : null;
       const demoData = {
         id: targetId,
         brand_name: brandName,
         category: category,
+        contact_phone: contactPhone || null,
         system_prompt: prompt,
         is_active: setActive,
+        outreach_sent_at: prevItem ? (prevItem.outreach_sent_at || null) : null,
         updated_at: nowIso
       };
+      if (contactPhone) {
+        demoPhonesLocal[targetId] = contactPhone;
+        if (OUTREACH_MESSAGES[targetId]) OUTREACH_MESSAGES[targetId].phone = contactPhone;
+      } else {
+        delete demoPhonesLocal[targetId];
+      }
+      localStorage.setItem('crocscale_demo_phones', JSON.stringify(demoPhonesLocal));
 
       if (existingIdx !== -1) {
         demoPromptsList[existingIdx] = demoData;
