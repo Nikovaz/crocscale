@@ -2175,11 +2175,12 @@
         <button type="button" class="btn-close-modal" onclick="closeDemoBotMsgModal()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <input type="hidden" id="demo-bot-msg-id" value="">
+      <div style="font-size: 0.74rem; color: #38bdf8; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <span><i class="fa-solid fa-paper-plane"></i> Sale directo desde el <strong>Demo Bot (+54 9 11 6970-7405)</strong> vía API</span>
+        <span id="demo-bot-msg-meta" style="font-size: 0.7rem; color: #7dd3fc;"></span>
+      </div>
       <div class="form-group" style="margin-bottom: 10px;">
-        <label style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
-          <span>📞 WhatsApp destino</span>
-          <span id="demo-bot-msg-meta" style="font-size: 0.7rem; color: #38bdf8;"></span>
-        </label>
+        <label style="font-size: 0.78rem;">📞 WhatsApp destino (prospecto)</label>
         <div style="display: flex; gap: 8px;">
           <input type="tel" id="demo-bot-msg-phone" inputmode="tel" placeholder="Ej: 11 7360-2640" class="form-control" style="flex: 1;">
           <button type="button" class="btn-secondary" style="white-space: nowrap; font-size: 0.75rem; padding: 6px 12px;" onclick="savePhoneFromBotMsgModal()">
@@ -2187,19 +2188,23 @@
           </button>
         </div>
       </div>
-      <div class="form-group" style="margin-bottom: 14px;">
+      <div class="form-group" style="margin-bottom: 10px;">
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
-          <span>💬 Mensaje personalizado (podés editarlo antes de mandar)</span>
+          <span>💬 Mensaje del Demo Bot (se envía automático)</span>
           <button type="button" onclick="regenerateDemoBotMsg()" style="background: none; border: none; color: #38bdf8; font-size: 0.72rem; cursor: pointer; font-weight: 700;">🔄 Regenerar</button>
         </label>
-        <textarea id="demo-bot-msg-text" rows="8" class="form-control" style="font-size: 0.82rem; line-height: 1.45; resize: vertical;"></textarea>
+        <textarea id="demo-bot-msg-text" rows="7" class="form-control" style="font-size: 0.82rem; line-height: 1.45; resize: vertical;"></textarea>
       </div>
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #e2e8f0; margin-bottom: 14px; cursor: pointer;">
+        <input type="checkbox" id="demo-bot-msg-activate" checked style="width: 15px; height: 15px; accent-color: #10b981;">
+        <span>⚡ Prender esta demo en el bot automáticamente al enviar (así si contesta, ya le responde como su marca)</span>
+      </label>
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;">
         <button type="button" class="btn-secondary" onclick="copyDemoBotMsg()" style="font-size: 0.8rem;">
           <i class="fa-regular fa-copy"></i> Copiar
         </button>
-        <button type="button" class="btn-primary" onclick="sendDemoBotMsgWhatsApp()" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 0.82rem;">
-          <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
+        <button type="button" id="btn-send-demo-bot-direct" class="btn-primary" onclick="sendDemoBotMsgWhatsApp()" style="background: linear-gradient(135deg, #0ea5e9, #10b981); font-size: 0.82rem;">
+          <i class="fa-solid fa-robot"></i> Enviar desde Demo Bot
         </button>
       </div>
     </div>
@@ -3061,17 +3066,16 @@
 
     function parseDemoCatalogInfo(item) {
       const prompt = String((item && item.system_prompt) || '');
-      const photoMatches = prompt.match(/📸\s*FOTO:\s*https?:\/\/\S+/gi) || [];
+      const photoMatches = prompt.match(/FOTO:\s*https?:\/\/\S+/gi) || [];
       const photoCount = photoMatches.length;
 
       const products = [];
-      const lineRegex = /^\s*\d+\.\s*\*\*([^*]+?)\*\*\s*:?\s*(.*)$/gm;
+      const lineRegex = /^\s*\d+\.\s*(?:\*\*([^*]+?)\*\*|([^:\n*]{2,80}))\s*:\s*(.*)$/gm;
       let m;
       while ((m = lineRegex.exec(prompt)) !== null) {
-        let rawName = String(m[1] || '').replace(/:$/, '').trim();
-        const rest = String(m[2] || '').trim();
-        if (!rawName || /^(instagram|prenda\s*\d+|drop\s+)/i.test(rawName)) continue;
-        // Limpiar códigos SKU tipo "1090HBO0 - " al principio para que suene más natural
+        let rawName = String(m[1] || m[2] || '').replace(/:$/, '').trim();
+        const rest = String(m[3] || '').trim();
+        if (!rawName || /^(instagram|prenda\s*\d+|drop\s+|prohibido|confirmado)/i.test(rawName)) continue;
         const cleanName = rawName.replace(/^[A-Z0-9]{4,10}\s*[-–]\s*/i, '').trim() || rawName;
         const hasPlaceholderPrice = /precio\s*xxx/i.test(rest);
         const priceMatch = !hasPlaceholderPrice ? rest.match(/\$\s*[\d.,]+(?:\s*(?:USD|ARS))?/i) : null;
@@ -3090,27 +3094,29 @@
       };
     }
 
-    function buildDemoBotPitchMessage(item) {
+    function buildDemoBotCatalogLine(item) {
       const brand = (item && item.brand_name) || 'tu tienda';
       const category = (item && item.category) || '';
       const info = parseDemoCatalogInfo(item);
 
-      let catalogLine = '';
       if (info.highlights.length > 0 && info.pricedCount > 0) {
         const examples = info.highlights.slice(0, 2).map(p => p.price ? `${p.name} (${p.price})` : p.name).join(', ');
         const extra = info.totalProducts > 2 ? ` y ${info.totalProducts - 2} productos más` : '';
-        const mediaText = info.photoCount > 0 ? 'imágenes y precios reales' : 'precios reales';
-        catalogLine = `Ya tengo cargada la info de *${brand}* con sus ${mediaText} (por ejemplo: ${examples}${extra}) para responder consultas y mostrar el catálogo al instante.`;
+        const mediaText = info.photoCount > 0 ? 'imágenes y precios reales' : 'productos y precios reales';
+        return `Ya tengo cargada la info de ${brand} con sus ${mediaText} (por ejemplo: ${examples}${extra}) para responder consultas y mostrar el catálogo al instante.`;
       } else if (info.highlights.length > 0 && info.photoCount > 0) {
         const examples = info.highlights.slice(0, 2).map(p => p.name).join(', ');
-        catalogLine = `Ya tengo cargados productos de *${brand}* con sus imágenes reales (como ${examples}${info.totalProducts > 2 ? ` y ${info.totalProducts - 2} más` : ''}), listo para mostrar fotos y sumarles su lista de precios al instante.`;
+        return `Ya tengo cargados productos de ${brand} con sus imágenes reales (como ${examples}${info.totalProducts > 2 ? ` y ${info.totalProducts - 2} más` : ''}), listo para mostrar fotos y sumarles su lista de precios al instante.`;
       } else if (info.photoCount > 0) {
-        catalogLine = `Ya tengo cargada la info de *${brand}*${category ? ` (${category})` : ''} con ${info.photoCount} imágenes reales de sus productos, listo para atender consultas y mostrar catálogo con fotos y precios.`;
-      } else {
-        catalogLine = `Ya estoy entrenado con la info de *${brand}*${category ? ` (${category})` : ''} para responder sobre su tienda, mostrar productos con imágenes y precios, y tomar pedidos 24/7.`;
+        return `Ya tengo cargada la info de ${brand}${category ? ` (${category})` : ''} con ${info.photoCount} imágenes reales de sus productos, listo para atender consultas y mostrar catálogo con fotos y precios.`;
       }
+      return `Ya estoy entrenado con la info de ${brand}${category ? ` (${category})` : ''} para responder sobre su tienda, mostrar productos con imágenes y precios, y tomar pedidos 24/7.`;
+    }
 
-      return `¡Hola equipo de ${brand}! 👋 Soy el Demo Bot Agéntico de CrocScale IA.\n\nPreguntame cualquier cosa — entiendo audio, imágenes y texto 🎙️📸💬.\n\n${catalogLine}\n\n¡Probame ahora mandándome un audio, una foto o preguntándome por cualquier producto de tu tienda! 🚀`;
+    function buildDemoBotPitchMessage(item) {
+      const brand = (item && item.brand_name) || 'tu tienda';
+      const catalogLine = buildDemoBotCatalogLine(item);
+      return `¡Hola equipo de ${brand}! Soy el Demo Bot Agéntico de CrocScale IA.\n\nPreguntame cualquier cosa — entiendo audio, imágenes y texto.\n\n${catalogLine}\n\n¡Probame ahora mandándome un audio, una foto o preguntándome por cualquier producto de su tienda!`;
     }
 
     function renderDemoContactBar(item) {
@@ -3229,6 +3235,8 @@
       const id = document.getElementById('demo-bot-msg-id').value.trim();
       const phone = document.getElementById('demo-bot-msg-phone').value.trim();
       const text = document.getElementById('demo-bot-msg-text').value.trim();
+      const shouldActivate = !!document.getElementById('demo-bot-msg-activate')?.checked;
+      const btn = document.getElementById('btn-send-demo-bot-direct');
       const item = demoPromptsList.find(d => String(d.id) === String(id));
 
       if (!phone || !formatWaDigits(phone)) {
@@ -3236,11 +3244,53 @@
         document.getElementById('demo-bot-msg-phone').focus();
         return;
       }
-      if (item && phone !== getDemoPhone(item)) {
-        await persistDemoPhone(id, phone);
+
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
       }
-      const url = buildWaUrl(phone, text);
-      window.open(url, '_blank', 'noopener,noreferrer');
+
+      try {
+        if (item && phone !== getDemoPhone(item)) {
+          await persistDemoPhone(id, phone);
+        }
+        if (shouldActivate && item && !item.is_active) {
+          await activateDemoPrompt(id);
+        }
+
+        const res = await fetch('https://n8n.totodrilo.cloud/webhook/crocscale-send-demo-bot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: String(id),
+            brand_name: (item && item.brand_name) || String(id),
+            phone: phone,
+            message: text,
+            catalog_line: buildDemoBotCatalogLine(item),
+            mode: 'auto'
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+
+        closeDemoBotMsgModal();
+        if (data.used_mode === 'template') {
+          showToast(`🤖 Enviado desde Demo Bot (+54 9 11 6970-7405) a ${phone} vía Template Meta OK`);
+        } else {
+          showToast(`🤖 Enviado desde Demo Bot (+54 9 11 6970-7405) a ${phone} (texto directo${data.template_status && data.template_status !== 'APPROVED' ? ' • template Meta: ' + data.template_status : ''})`);
+        }
+      } catch (err) {
+        console.error('Error enviando desde Demo Bot:', err);
+        showToast('⚠️ Error al enviar desde Demo Bot: ' + (err.message || 'sin conexión'), true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
     }
 
     function renderOutreachBlock(item) {
