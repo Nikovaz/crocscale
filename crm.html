@@ -6539,6 +6539,9 @@
               <button type="button" class="btn-radar-visit" onclick="convertRadarToClient('${escapeJsAttr(item.id)}')">
                 <i class="fa-solid fa-location-arrow"></i> Registrar Visita / Pasar al CRM
               </button>
+              <button type="button" class="btn-radar-link" onclick="event.stopPropagation(); openContactInspectorModal('radar', '${escapeJsAttr(item.id)}')" style="border-color: rgba(56, 189, 248, 0.45); color: #38bdf8;" title="Ver ficha completa, prompt y estado de Demo IA">
+                <i class="fa-solid fa-eye"></i> Ver Contacto / Demo
+              </button>
               ${igClean ? `
                 <a href="https://instagram.com/${encodeURIComponent(igClean)}" target="_blank" rel="noopener noreferrer" class="btn-radar-link" title="Ver Instagram: @${escapeHtml(igClean)}">
                   <i class="fa-brands fa-instagram" style="color: #f472b6;"></i> @${escapeHtml(igClean.length > 14 ? igClean.slice(0,13)+'…' : igClean)}
@@ -7260,19 +7263,27 @@
 
         const bestPhone = (p.phone || p.phoneBusiness || '').replace(/[^0-9]/g, '');
         const formattedPhone = bestPhone.startsWith('54') ? bestPhone : '549' + bestPhone;
+        const linkedClientDemo = (typeof findLinkedDemoForContact === 'function')
+          ? findLinkedDemoForContact(p.businessName, bestPhone, p.instagram, p.website)
+          : null;
+        const clientDemoChip = linkedClientDemo
+          ? `<span style="display:inline-block; background:${linkedClientDemo.is_active ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-bottom:4px;">🤖 ${linkedClientDemo.is_active ? 'DEMO ACTIVA' : 'DEMO LISTA'}</span><br>`
+          : `<span style="display:inline-block; background:#f1f5f9; color:#64748b; font-size:0.65rem; font-weight:700; padding:2px 6px; border-radius:4px; margin-bottom:4px;">⚠️ Sin Demo IA</span><br>`;
         
         marker.bindPopup(`
-          <div style="font-family:Inter,sans-serif; color:#000; font-size:0.82rem; min-width:180px;">
-            <strong style="font-size:1rem; color:#0b1120;">${p.businessName}</strong><br>
-            <span style="color:#555;">${p.contactName ? p.contactName + ' • ' : ''}${p.rubro}</span><br>
+          <div style="font-family:Inter,sans-serif; color:#000; font-size:0.82rem; min-width:205px;">
+            ${clientDemoChip}
+            <strong style="font-size:1rem; color:#0b1120;">${escapeHtml(p.businessName)}</strong><br>
+            <span style="color:#555;">${p.contactName ? escapeHtml(p.contactName) + ' • ' : ''}${escapeHtml(p.rubro || '')}</span><br>
             <div style="margin:6px 0; color:#333; line-height:1.3;">
-              <i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> <strong>${p.address || 'Sin dirección'}</strong><br>
+              <i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> <strong>${escapeHtml(p.address || 'Sin dirección')}</strong><br>
               <strong>Estado:</strong> ${getStatusLabel(p.status)}<br>
               ${p.monthlyPlan > 0 ? `<strong>Abono:</strong> $${p.monthlyPlan} USD/m` : ''}
             </div>
-            <div style="margin-top:8px; display:flex; gap:6px;">
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+              <button onclick="openContactInspectorModal('client', '${escapeJsAttr(p.id)}')" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; padding:4px 8px; border-radius:5px; font-size:0.75rem; font-weight:700; cursor:pointer;">👁️ Ver Contacto</button>
               ${bestPhone ? `<a href="https://wa.me/${formattedPhone}" target="_blank" style="background:#10b981; color:#fff; padding:4px 8px; border-radius:5px; text-decoration:none; font-size:0.75rem; font-weight:700;">💬 WSP</a>` : ''}
-              <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" style="background:#00a8b5; color:#fff; padding:4px 8px; border-radius:5px; text-decoration:none; font-size:0.75rem; font-weight:700;">📍 Google Maps</a>
+              <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" style="background:#00a8b5; color:#fff; padding:4px 8px; border-radius:5px; text-decoration:none; font-size:0.75rem; font-weight:700;">📍 Maps</a>
             </div>
           </div>
         `);
@@ -7285,10 +7296,21 @@
         const lng = parseFloat(item.lng);
         const isOnce = item.id.startsWith('once');
         const color = isOnce ? '#00f2fe' : '#c084fc';
+        const custom = (typeof radarCustomEdits !== 'undefined' && radarCustomEdits[item.id]) ? radarCustomEdits[item.id] : {};
+        const effName = (custom.businessName && custom.businessName.trim()) ? custom.businessName : (item.businessName || '');
+        const effIg = custom.instagram !== undefined ? custom.instagram : (item.instagram || '');
+        const effWeb = custom.website !== undefined ? custom.website : (item.website || '');
+        const effAddr = custom.address !== undefined ? custom.address : (item.address || '');
+        const linkedDemo = (typeof findLinkedDemoForContact === 'function')
+          ? findLinkedDemoForContact(effName, item.phone || '', effIg, effWeb)
+          : null;
+        const demoBadgeHtml = linkedDemo
+          ? `<span style="background:${linkedDemo.is_active ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:4px;">🤖 ${linkedDemo.is_active ? 'DEMO ACTIVA' : 'DEMO LISTA'}</span>`
+          : `<span style="background:#f1f5f9; color:#64748b; font-size:0.65rem; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">⚠️ Sin Demo</span>`;
 
         const customIcon = L.divIcon({
           className: 'radar-pin',
-          html: `<div style="background:${color}; width:14px; height:14px; border-radius:50%; border:2px solid #ffffff; box-shadow:0 0 8px ${color}; opacity:0.85; cursor:pointer;"></div>`,
+          html: `<div style="background:${linkedDemo ? '#10b981' : color}; width:14px; height:14px; border-radius:50%; border:2px solid #ffffff; box-shadow:0 0 8px ${linkedDemo ? '#10b981' : color}; opacity:0.9; cursor:pointer;"></div>`,
           iconSize: [14, 14],
           iconAnchor: [7, 7]
         });
@@ -7297,16 +7319,20 @@
         validMarkers.push([lat, lng]);
 
         marker.bindPopup(`
-          <div style="font-family:Inter,sans-serif; color:#000; font-size:0.82rem; min-width:180px;">
-            <span style="background:${color}; color:#000; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px;">RADAR: ${isOnce ? 'ONCE' : 'FLORES'}</span><br>
-            <strong style="font-size:1rem; color:#0b1120; margin-top:4px; display:inline-block;">${item.businessName}</strong><br>
-            <span style="color:#555;">${item.rubro}</span><br>
+          <div style="font-family:Inter,sans-serif; color:#000; font-size:0.82rem; min-width:210px;">
+            <span style="background:${color}; color:#000; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px;">RADAR: ${isOnce ? 'ONCE' : 'FLORES'}</span>${demoBadgeHtml}<br>
+            <strong style="font-size:1rem; color:#0b1120; margin-top:4px; display:inline-block;">${escapeHtml(effName)}</strong><br>
+            <span style="color:#555;">${escapeHtml(item.rubro || '')}</span><br>
             <div style="margin:6px 0; color:#333; line-height:1.3;">
-              <i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> <strong>${item.address}</strong><br>
-              <em style="color:#666; font-size:0.75rem;">${item.notes}</em>
+              <i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> <strong>${escapeHtml(effAddr)}</strong><br>
+              <em style="color:#666; font-size:0.75rem;">${escapeHtml(item.notes || '')}</em>
             </div>
-            <div style="margin-top:8px; display:flex; gap:6px;">
-              <button onclick="convertRadarToClient('${item.id}')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; border-radius:5px; font-size:0.75rem; font-weight:700; cursor:pointer;">🚀 Registrar Visita</button>
+            <div style="font-size:0.7rem; color:#475569; margin-bottom:6px;">
+              ${effWeb ? '✅ Web' : '❌ Web'} · ${effIg ? '✅ IG' : '❌ IG'} · ${(linkedDemo && getDemoPhone(linkedDemo)) || item.phone ? '✅ Tel' : '❌ Tel'}
+            </div>
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+              <button onclick="openContactInspectorModal('radar', '${escapeJsAttr(item.id)}')" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; padding:5px 9px; border-radius:5px; font-size:0.75rem; font-weight:700; cursor:pointer;">👁️ Ver Contacto</button>
+              <button onclick="convertRadarToClient('${escapeJsAttr(item.id)}')" style="background:#10b981; color:#fff; border:none; padding:5px 9px; border-radius:5px; font-size:0.75rem; font-weight:700; cursor:pointer;">🚀 Registrar Visita</button>
             </div>
           </div>
         `);
@@ -7793,6 +7819,223 @@
       a.remove();
       showToast('Descargando archivo Excel / CSV...');
     }
+
+    // =========================================================================
+    // INSPECTOR COMPLETO DE CONTACTO (INFO + PROMPT + ESTADO DEMO IA)
+    // =========================================================================
+    function normalizeMatchStr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function findLinkedDemoForContact(name, phone, ig, web) {
+      if (!Array.isArray(demoPromptsList) || demoPromptsList.length === 0) return null;
+      const nName = normalizeMatchStr(name);
+      const nIg = normalizeMatchStr(String(ig || '').replace('@', ''));
+      const pDigits = String(phone || '').replace(/[^0-9]/g, '');
+      const p8 = pDigits.length >= 8 ? pDigits.slice(-8) : '';
+      const webHost = String(web || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+
+      // 1. Exact or substring match by phone8
+      if (p8) {
+        const byPhone = demoPromptsList.find(d => {
+          const dp = String(getDemoPhone(d) || '').replace(/[^0-9]/g, '');
+          return (dp.length >= 8 && dp.slice(-8) === p8) || String(d.system_prompt || '').replace(/[^0-9]/g, '').includes(p8);
+        });
+        if (byPhone) return byPhone;
+      }
+      // 2. Match by brand name or demo id
+      if (nName && nName.length >= 3) {
+        const byName = demoPromptsList.find(d => {
+          const dn = normalizeMatchStr(d.brand_name);
+          const did = normalizeMatchStr(String(d.id || '').replace(/^demo-/, ''));
+          return (dn && (dn === nName || dn.includes(nName) || nName.includes(dn))) || (did && (did === nName || (did.length >= 4 && nName.includes(did))));
+        });
+        if (byName) return byName;
+      }
+      // 3. Match by Instagram or Website inside system_prompt
+      if (nIg && nIg.length >= 4) {
+        const byIg = demoPromptsList.find(d => normalizeMatchStr(d.system_prompt).includes(nIg));
+        if (byIg) return byIg;
+      }
+      if (webHost && webHost.length >= 5) {
+        const byWeb = demoPromptsList.find(d => String(d.system_prompt || '').toLowerCase().includes(webHost));
+        if (byWeb) return byWeb;
+      }
+      return null;
+    }
+
+    function openContactInspectorModal(sourceType, itemId) {
+      let data = null;
+      if (sourceType === 'client') {
+        const p = prospects.find(x => String(x.id) === String(itemId));
+        if (!p) return;
+        data = {
+          sourceType: 'client',
+          id: p.id,
+          name: p.businessName || '',
+          contactName: p.contactName || '',
+          rubro: p.rubro || '',
+          address: p.address || '',
+          phone: p.phone || p.phoneBusiness || '',
+          instagram: p.instagram || '',
+          website: p.website || '',
+          notes: p.notes || '',
+          status: getStatusLabel(p.status),
+          lat: p.lat, lng: p.lng
+        };
+      } else {
+        const item = RADAR_PROSPECTS.find(x => String(x.id) === String(itemId));
+        if (!item) return;
+        const custom = (typeof radarCustomEdits !== 'undefined' && radarCustomEdits[item.id]) ? radarCustomEdits[item.id] : {};
+        data = {
+          sourceType: 'radar',
+          id: item.id,
+          name: (custom.businessName && custom.businessName.trim()) ? custom.businessName : (item.businessName || ''),
+          contactName: '',
+          rubro: item.rubro || '',
+          address: custom.address !== undefined ? custom.address : (item.address || ''),
+          phone: item.phone || '',
+          instagram: custom.instagram !== undefined ? custom.instagram : (item.instagram || ''),
+          website: custom.website !== undefined ? custom.website : (item.website || ''),
+          notes: item.notes || '',
+          status: item.id.startsWith('once') ? 'Radar Once' : 'Radar Flores',
+          lat: item.lat, lng: item.lng
+        };
+      }
+
+      const demo = findLinkedDemoForContact(data.name, data.phone, data.instagram, data.website);
+      const effectivePhone = data.phone || (demo ? getDemoPhone(demo) : '') || '';
+      const waDigits = effectivePhone.replace(/[^0-9]/g, '');
+      const waFull = waDigits ? (waDigits.startsWith('54') ? waDigits : '549' + waDigits) : '';
+      const igClean = String(data.instagram || '').replace('@', '').trim();
+      const webSafe = safeHttpUrl(data.website);
+      const outreachDone = demo && typeof getOutreachSentAt === 'function' ? getOutreachSentAt(demo.id) : null;
+
+      const badge = (ok, labelOk, labelNo) => ok
+        ? `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:0.74rem;font-weight:800;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;">✅ ${labelOk}</span>`
+        : `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;background:rgba(239,68,68,0.12);border:1px solid rgba(248,113,113,0.35);color:#fca5a5;">❌ ${labelNo}</span>`;
+
+      const demoSection = demo ? `
+        <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid rgba(52,211,153,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:#34d399;font-size:0.86rem;"><i class="fa-solid fa-robot"></i> Demo IA Lista: ${escapeHtml(demo.brand_name)}</strong>
+            <span style="font-size:0.7rem;font-weight:800;padding:3px 8px;border-radius:999px;background:${demo.is_active ? '#10b981' : '#0ea5e9'};color:#041014;">${demo.is_active ? '⚡ ACTIVA AHORA' : 'LISTA PARA PRENDER'}</span>
+          </div>
+          <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px;">
+            ID: <code>${escapeHtml(demo.id)}</code> · ${demo.system_prompt ? demo.system_prompt.length + ' chars de prompt' : 'Sin prompt'} ${outreachDone ? '· ✅ Mensaje enviado' : '· ⏳ Sin contactar aún'}
+          </div>
+          <div style="max-height:145px;overflow-y:auto;background:rgba(5,9,20,0.72);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:9px;font-size:0.73rem;color:#cbd5e1;white-space:pre-wrap;line-height:1.4;">${escapeHtml((demo.system_prompt || '').slice(0, 1200))}${(demo.system_prompt || '').length > 1200 ? '\n...' : ''}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <button type="button" onclick="activateDemoPrompt('${escapeJsAttr(demo.id)}'); closeContactInspectorModal();" style="flex:1;min-width:120px;background:linear-gradient(135deg,#10b981,#059669);color:#031510;border:none;padding:9px 12px;border-radius:9px;font-weight:800;font-size:0.78rem;cursor:pointer;">⚡ Prender Demo</button>
+            <button type="button" onclick="closeContactInspectorModal(); openDemoBotMsgModal('${escapeJsAttr(demo.id)}');" style="flex:1;min-width:120px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);padding:9px 12px;border-radius:9px;font-weight:800;font-size:0.78rem;cursor:pointer;">🤖 Mandar Demo Bot</button>
+            <button type="button" onclick="closeContactInspectorModal(); editDemoPrompt('${escapeJsAttr(demo.id)}');" style="background:rgba(255,255,255,0.06);color:#e2e8f0;border:1px solid rgba(255,255,255,0.15);padding:9px 12px;border-radius:9px;font-weight:700;font-size:0.78rem;cursor:pointer;">✏️ Editar Prompt</button>
+          </div>
+        </div>
+      ` : `
+        <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.35);">
+          <strong style="color:#fbbf24;font-size:0.86rem;"><i class="fa-solid fa-triangle-exclamation"></i> Todavía no tiene Prompt / Demo IA armada</strong>
+          <p style="font-size:0.76rem;color:#cbd5e1;margin:6px 0 10px;">Podés generarle su Demo IA Express en 15 segundos leyendo su web y los datos de esta ficha.</p>
+          <button type="button" id="btn-express-from-inspector" onclick="triggerExpressDemoFromInspector('${escapeJsAttr(data.sourceType)}', '${escapeJsAttr(data.id)}')" style="width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0f19;border:none;padding:10px 14px;border-radius:9px;font-weight:900;font-size:0.8rem;cursor:pointer;">⚡ Crear Demo Express IA Ahora (15s)</button>
+        </div>
+      `;
+
+      const body = document.getElementById('contact-inspector-body');
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+          <div>
+            <span style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:#38bdf8;letter-spacing:0.6px;">${escapeHtml(data.status)}</span>
+            <h3 style="font-size:1.2rem;color:#fff;margin-top:2px;">${escapeHtml(data.name)}</h3>
+            <div style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(data.rubro)}${data.contactName ? ' · ' + escapeHtml(data.contactName) : ''}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;">
+          ${badge(!!waDigits, 'Teléfono', 'Sin Tel')}
+          ${badge(!!webSafe, 'Web', 'Sin Web')}
+          ${badge(!!igClean, 'Instagram', 'Sin IG')}
+          ${badge(!!demo, demo && demo.is_active ? 'Demo ACTIVA' : 'Demo Lista', 'Sin Demo')}
+        </div>
+
+        <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:11px 12px;font-size:0.8rem;color:#e2e8f0;display:flex;flex-direction:column;gap:6px;">
+          <div><i class="fa-solid fa-location-dot" style="color:#f87171;width:18px;"></i> ${escapeHtml(data.address || 'Sin dirección')}</div>
+          <div><i class="fa-brands fa-whatsapp" style="color:#34d399;width:18px;"></i> ${waFull ? `<a href="https://wa.me/${waFull}" target="_blank" style="color:#34d399;font-weight:700;">+${waFull}</a>` : '<span style="color:#94a3b8;">No cargado</span>'}</div>
+          <div><i class="fa-solid fa-globe" style="color:#38bdf8;width:18px;"></i> ${webSafe ? `<a href="${webSafe}" target="_blank" style="color:#38bdf8;">${escapeHtml(data.website)}</a>` : '<span style="color:#94a3b8;">No cargada</span>'}</div>
+          <div><i class="fa-brands fa-instagram" style="color:#f472b6;width:18px;"></i> ${igClean ? `<a href="https://instagram.com/${encodeURIComponent(igClean)}" target="_blank" style="color:#f472b6;">@${escapeHtml(igClean)}</a>` : '<span style="color:#94a3b8;">No cargado</span>'}</div>
+          ${data.notes ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.07);font-size:0.76rem;color:#cbd5e1;"><strong>Notas / Gancho:</strong> ${escapeHtml(data.notes)}</div>` : ''}
+        </div>
+
+        ${demoSection}
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          ${data.sourceType === 'radar' ? `
+            <button type="button" onclick="closeContactInspectorModal(); openQuickEditSocial('${escapeJsAttr(data.id)}', true);" style="flex:1;background:rgba(255,255,255,0.06);color:#e2e8f0;border:1px solid rgba(255,255,255,0.16);padding:9px 12px;border-radius:9px;font-weight:700;font-size:0.78rem;cursor:pointer;">✏️ Editar Web / IG</button>
+            <button type="button" onclick="closeContactInspectorModal(); convertRadarToClient('${escapeJsAttr(data.id)}');" style="flex:1;background:#10b981;color:#031510;border:none;padding:9px 12px;border-radius:9px;font-weight:800;font-size:0.78rem;cursor:pointer;">🚀 Registrar Visita</button>
+          ` : `
+            <button type="button" onclick="closeContactInspectorModal(); editProspect('${escapeJsAttr(data.id)}');" style="flex:1;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.18);padding:9px 12px;border-radius:9px;font-weight:700;font-size:0.78rem;cursor:pointer;">✏️ Editar Cliente</button>
+          `}
+          ${data.lat && data.lng ? `<a href="https://maps.google.com/?q=${data.lat},${data.lng}" target="_blank" style="background:rgba(0,168,181,0.18);color:#67e8f9;border:1px solid rgba(0,168,181,0.4);padding:9px 12px;border-radius:9px;font-weight:700;font-size:0.78rem;text-decoration:none;">📍 Maps</a>` : ''}
+        </div>
+      `;
+
+      document.getElementById('contact-inspector-modal').style.display = 'flex';
+    }
+
+    function closeContactInspectorModal() {
+      const m = document.getElementById('contact-inspector-modal');
+      if (m) m.style.display = 'none';
+    }
+
+    async function triggerExpressDemoFromInspector(sourceType, itemId) {
+      const btn = document.getElementById('btn-express-from-inspector');
+      let payload = null;
+      if (sourceType === 'client') {
+        const p = prospects.find(x => String(x.id) === String(itemId));
+        if (!p) return;
+        payload = { brand_name: p.businessName, category: p.rubro || '', website: p.website || '', instagram: p.instagram || '', extra_info: p.notes || '', phone: p.phone || p.phoneBusiness || '', activate_and_send: false };
+      } else {
+        const item = RADAR_PROSPECTS.find(x => String(x.id) === String(itemId));
+        if (!item) return;
+        const custom = (typeof radarCustomEdits !== 'undefined' && radarCustomEdits[item.id]) ? radarCustomEdits[item.id] : {};
+        payload = {
+          brand_name: (custom.businessName && custom.businessName.trim()) ? custom.businessName : item.businessName,
+          category: item.rubro || '',
+          website: custom.website !== undefined ? custom.website : (item.website || ''),
+          instagram: custom.instagram !== undefined ? custom.instagram : (item.instagram || ''),
+          extra_info: (item.notes || '') + (item.address ? ' | Dirección: ' + item.address : ''),
+          phone: item.phone || '',
+          activate_and_send: false
+        };
+      }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creando Demo IA (leyendo web y precios)...'; }
+      try {
+        const res = await fetch('https://n8n.totodrilo.cloud/webhook/crocscale-create-demo-express', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error || 'No se pudo crear la demo');
+        showToast(`✅ Demo IA creada para ${j.brand_name} (${j.products_found || 0} productos extraídos)`);
+        if (typeof loadDemoPrompts === 'function') await loadDemoPrompts();
+        if (map && typeof renderMapMarkers === 'function') renderMapMarkers();
+        openContactInspectorModal(sourceType, itemId);
+      } catch (err) {
+        showToast('⚠️ Error creando demo: ' + err.message, true);
+        if (btn) { btn.disabled = false; btn.innerHTML = '⚡ Reintentar Crear Demo Express IA'; }
+      }
+    }
   </script>
+
+  <!-- MODAL INSPECTOR DE CONTACTO & DEMO -->
+  <div id="contact-inspector-modal" onclick="if(event.target===this) closeContactInspectorModal();" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:14px;">
+    <div style="background:#0b1222;border:1px solid rgba(56,189,248,0.35);border-radius:18px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.7);position:relative;">
+      <button type="button" onclick="closeContactInspectorModal()" aria-label="Cerrar" style="position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:32px;height:32px;border-radius:999px;font-size:1rem;cursor:pointer;">✕</button>
+      <div id="contact-inspector-body"></div>
+    </div>
+  </div>
 </body>
 </html>
