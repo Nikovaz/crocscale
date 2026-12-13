@@ -16,6 +16,28 @@
   
   <!-- Custom CSS -->
   <link rel="stylesheet" href="styles.css">
+  <!-- Meta Pixel Code (CrocScale Web Pixel: 1681725363361380) -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1681725363361380');
+    fbq('track', 'PageView');
+    fbq('track', 'ViewContent', { content_name: 'CrocScale Links Hub', content_category: 'Bio & Auto NFC' });
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('a[href*="wa.me"]').forEach(function(el) {
+        el.addEventListener('click', function() {
+          if (typeof fbq === 'function') {
+            fbq('track', 'Contact', { content_name: (el.textContent || 'Links WhatsApp').trim().slice(0, 60), content_category: 'CrocScale Links' });
+          }
+        });
+      });
+    });
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1681725363361380&ev=PageView&noscript=1" /></noscript>
+  <!-- End Meta Pixel Code -->
   <style>
     .section-category-header {
       font-size: 0.85rem;

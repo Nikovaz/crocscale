@@ -15,6 +15,41 @@
     <link rel="stylesheet" href="./css/contact-form.css">
     <!-- EmailJS -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- OpenGraph & SEO -->
+    <meta property="og:title" content="CrocScale IA — Automatización de Ventas 24/7 con Agentes IA" />
+    <meta property="og:description" content="Automatizamos tu WhatsApp, Instagram DMs y Facebook Messenger con IA en 24-48 hs. Probá una demo en vivo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://crocscale.com/" />
+    <meta property="og:image" content="https://crocscale.com/images/logo_crocscale.png" />
+    <!-- Meta Pixel Code (CrocScale Web Pixel: 1681725363361380) -->
+    <script>
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1681725363361380');
+      fbq('track', 'PageView');
+      fbq('track', 'ViewContent', { content_name: 'CrocScale Home', content_category: 'Agencia IA' });
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp.com"]').forEach(function(el) {
+          el.addEventListener('click', function() {
+            if (typeof fbq === 'function') {
+              fbq('track', 'Contact', { content_name: (el.textContent || 'WhatsApp CTA').trim().slice(0, 60), content_category: 'CrocScale Web' });
+            }
+          });
+        });
+        document.querySelectorAll('form').forEach(function(form) {
+          form.addEventListener('submit', function() {
+            if (typeof fbq === 'function') {
+              fbq('track', 'Lead', { content_name: 'Formulario Contacto CrocScale' });
+            }
+          });
+        });
+      });
+    </script>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1681725363361380&ev=PageView&noscript=1" /></noscript>
+    <!-- End Meta Pixel Code -->
 </head>
 
 <body>
