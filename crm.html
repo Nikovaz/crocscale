@@ -3073,6 +3073,14 @@
       return buildWaUrl(phone, (o && o.message) || '');
     }
 
+    function isDemoComplete(demo) {
+      if (!demo || !demo.system_prompt) return false;
+      const p = String(demo.system_prompt);
+      if (/no hay productos estructurados|sin productos estructurados|pendiente de carga/i.test(p)) return false;
+      const photos = (p.match(/FOTO:\s*https?:\/\/\S+/gi) || []).length;
+      return photos >= 2;
+    }
+
     function parseDemoCatalogInfo(item) {
       const prompt = String((item && item.system_prompt) || '');
       const photoMatches = prompt.match(/FOTO:\s*https?:\/\/\S+/gi) || [];
@@ -7335,8 +7343,11 @@
         const linkedClientDemo = (typeof findLinkedDemoForContact === 'function')
           ? findLinkedDemoForContact(p.businessName, bestPhone, p.instagram, p.website)
           : null;
+        const clientDemoComplete = isDemoComplete(linkedClientDemo);
         const clientDemoChip = linkedClientDemo
-          ? `<span style="display:inline-block; background:${linkedClientDemo.is_active ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-bottom:4px;">🤖 ${linkedClientDemo.is_active ? 'DEMO ACTIVA' : 'DEMO LISTA'}</span><br>`
+          ? (clientDemoComplete
+              ? `<span style="display:inline-block; background:${linkedClientDemo.is_active ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-bottom:4px;">🤖 ${linkedClientDemo.is_active ? 'DEMO ACTIVA' : 'DEMO LISTA'}</span><br>`
+              : `<span style="display:inline-block; background:#f59e0b; color:#1c1917; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-bottom:4px;">⚠️ DEMO INCOMPLETA (sin fotos/precios)</span><br>`)
           : `<span style="display:inline-block; background:#f1f5f9; color:#64748b; font-size:0.65rem; font-weight:700; padding:2px 6px; border-radius:4px; margin-bottom:4px;">⚠️ Sin Demo IA</span><br>`;
         
         marker.bindPopup(`
@@ -7373,13 +7384,17 @@
         const linkedDemo = (typeof findLinkedDemoForContact === 'function')
           ? findLinkedDemoForContact(effName, item.phone || '', effIg, effWeb)
           : null;
+        const linkedDemoComplete = isDemoComplete(linkedDemo);
         const demoBadgeHtml = linkedDemo
-          ? `<span style="background:${linkedDemo.is_active ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:4px;">🤖 ${linkedDemo.is_active ? 'DEMO ACTIVA' : 'DEMO LISTA'}</span>`
+          ? (linkedDemoComplete
+              ? `<span style="background:${linkedDemo.is_active ? '#10b981' : '#0284c7'}; color:#fff; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:4px;">🤖 ${linkedDemo.is_active ? 'DEMO ACTIVA' : 'DEMO LISTA'}</span>`
+              : `<span style="background:#f59e0b; color:#1c1917; font-size:0.65rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:4px;">⚠️ INCOMPLETA</span>`)
           : `<span style="background:#f1f5f9; color:#64748b; font-size:0.65rem; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">⚠️ Sin Demo</span>`;
 
+        const pinColor = linkedDemoComplete ? '#10b981' : (linkedDemo ? '#f59e0b' : color);
         const customIcon = L.divIcon({
           className: 'radar-pin',
-          html: `<div style="background:${linkedDemo ? '#10b981' : color}; width:14px; height:14px; border-radius:50%; border:2px solid #ffffff; box-shadow:0 0 8px ${linkedDemo ? '#10b981' : color}; opacity:0.9; cursor:pointer;"></div>`,
+          html: `<div style="background:${pinColor}; width:14px; height:14px; border-radius:50%; border:2px solid #ffffff; box-shadow:0 0 8px ${pinColor}; opacity:0.9; cursor:pointer;"></div>`,
           iconSize: [14, 14],
           iconAnchor: [7, 7]
         });
@@ -8026,7 +8041,7 @@
           ${badge(!!waDigits, 'Teléfono', 'Sin Tel')}
           ${badge(!!webSafe, 'Web', 'Sin Web')}
           ${badge(!!igClean, 'Instagram', 'Sin IG')}
-          ${badge(!!demo, demo && demo.is_active ? 'Demo ACTIVA' : 'Demo Lista', 'Sin Demo')}
+          ${badge(!!demo && isDemoComplete(demo), demo && demo.is_active ? 'Demo ACTIVA' : 'Demo Lista', demo ? 'Demo Incompleta (sin fotos)' : 'Sin Demo')}
         </div>
 
         <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:11px 12px;font-size:0.8rem;color:#e2e8f0;display:flex;flex-direction:column;gap:6px;">
