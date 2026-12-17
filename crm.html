@@ -8086,8 +8086,15 @@
           headers: await getAuthHeaders(),
           body: JSON.stringify(payload)
         });
-        const j = await res.json();
-        if (!j.ok) throw new Error(j.error || 'No se pudo crear la demo');
+        const rawText = await res.text();
+        let j = {};
+        try { j = rawText ? JSON.parse(rawText) : {}; } catch (_) {}
+        if (!res.ok || !j.ok) {
+          if (res.status === 401 || /401|unauthorized/i.test(rawText) || !rawText) {
+            throw new Error('Sesión expirada o sin permiso — refrescá (Ctrl+F5) e iniciá sesión en el CRM');
+          }
+          throw new Error(j.error || j.message || ('Error HTTP ' + res.status));
+        }
         showToast(`✅ Demo IA creada para ${j.brand_name} (${j.products_found || 0} productos extraídos)`);
         if (typeof loadDemoPrompts === 'function') await loadDemoPrompts();
         if (map && typeof renderMapMarkers === 'function') renderMapMarkers();
