@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playbook Comercial CrocScale IA — Cómo Vender Cada Módulo, Dolores y Comparativa de Costos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050914;
+      --card: #0c1326;
+      --soft: #111c36;
+      --border: rgba(56, 189, 248, 0.18);
+      --green: #10b981;
+      --green-b: #34d399;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+                  radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.12), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 70px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 26px 22px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 22px;
+      margin-bottom: 22px;
+    }
+    .pill {
+      display: inline-block; padding: 5px 13px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #a7f3d0; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.65rem, 3.6vw, 2.5rem); font-weight: 900; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .grad { background: linear-gradient(90deg, #34d399, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { color: var(--muted); max-width: 780px; margin: 0 auto; font-size: 0.92rem; }
+
+    /* TABS */
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px; }
+    .tab-btn {
+      background: var(--soft); color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 16px; border-radius: 12px;
+      font-size: 0.84rem; font-weight: 800; cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--green-b); color: #fff; }
+    .tab-btn.active { background: linear-gradient(135deg, #10b981, #06b6d4); color: #031510; border-color: transparent; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* GRID & CARDS */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card h3 { font-size: 1.04rem; font-weight: 900; color: #fff; line-height: 1.25; }
+    .tag {
+      font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .tag.green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.4); }
+    .tag.amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .tag.rose { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+
+    .lbl { font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+    .lbl.pain { color: #fb7185; }
+    .lbl.sol { color: #34d399; }
+    .lbl.spin { color: #38bdf8; }
+    .lbl.pitch { color: #c084fc; }
+    .card p { font-size: 0.84rem; color: #cbd5e1; }
+
+    .compare-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: rgba(5, 9, 20, 0.68); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px;
+    }
+    .cmp-col { padding: 6px 8px; border-radius: 8px; }
+    .cmp-old { background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.25); }
+    .cmp-new { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .cmp-title { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .cmp-val { font-size: 0.96rem; font-weight: 900; color: #fff; margin-top: 2px; }
+    .cmp-sub { font-size: 0.7rem; color: #94a3b8; }
+
+    .script-box {
+      background: rgba(5, 9, 20, 0.72); border: 1px dashed rgba(168, 85, 247, 0.4);
+      border-radius: 12px; padding: 11px 12px; font-size: 0.81rem; color: #e2e8f0; position: relative;
+      margin-top: auto;
+    }
+    .copy-btn {
+      margin-top: 8px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 6px 11px; border-radius: 8px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.28); color: #fff; }
+
+    /* ROI CALCULATOR */
+    .roi-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .roi-list { display: flex; flex-direction: column; gap: 10px; }
+    .roi-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 13px 16px; border-radius: 14px; cursor: pointer;
+    }
+    .roi-item:hover { border-color: var(--green-b); }
+    .roi-item label { display: flex; align-items: center; gap: 11px; cursor: pointer; flex: 1; }
+    .roi-item input[type="checkbox"] { width: 19px; height: 19px; accent-color: #10b981; }
+    .roi-name { font-weight: 800; font-size: 0.9rem; color: #fff; }
+    .roi-desc { font-size: 0.76rem; color: var(--muted); }
+    .roi-cost { text-align: right; font-weight: 900; font-size: 0.9rem; color: #fb7185; white-space: nowrap; }
+
+    .roi-summary {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), var(--card) 45%);
+      border: 2px solid var(--green); border-radius: 20px; padding: 22px;
+      position: sticky; top: 18px;
+    }
+    .roi-big { font-size: 2.1rem; font-weight: 900; color: #34d399; line-height: 1.1; margin: 6px 0; }
+    .roi-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.86rem; }
+    .roi-row strong { color: #fff; }
+    .usd-input {
+      width: 100px; background: #050914; color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px; padding: 4px 8px; font-weight: 800; text-align: right;
+    }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    th { color: #7dd3fc; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #10b981; color: #031510;
+      padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 0.82rem;
+      display: none; z-index: 999; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    @media (max-width: 860px) {
+      .roi-wrap { grid-template-columns: 1fr; }
+      .compare-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pill">🐊 PLAYBOOK COMERCIAL INTERACTIVO · CROCSCALE IA (BUENOS AIRES / ARGENTINA)</div>
+      <h1>Cómo Vender <span class="grad">Todo el Ecosistema CrocScale</span> por Dolor y Ahorro Real</h1>
+      <p>
+        Guía completa para vender cada pieza que ya tenés automatizada (Bots, Autopublicador, Finanzas/Despacho en <strong>app.crocscale.com</strong>, Meta Ads Stop-Loss, OCR, Recaptura, Webs y NFC 3D), comparada con costos reales de sueldos (CCT 130/75) y agencias en Argentina.
+      </p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-roles', this)">1. Los 9 Roles que Reemplazás</button>
+      <button class="tab-btn" onclick="openTab('tab-roi', this)">2. Calculadora ROI (Para mostrar en vivo)</button>
+      <button class="tab-btn" onclick="openTab('tab-angulos', this)">3. Cómo Entrarle a Cada Tipo de Cliente</button>
+      <button class="tab-btn" onclick="openTab('tab-objeciones', this)">4. Objeciones (Chris Voss + Frame)</button>
+      <button class="tab-btn" onclick="openTab('tab-planes', this)">5. Matriz Oficial de Planes & Cierres</button>
+    </div>
+
+    <!-- TAB 1: 9 ROLES VS CROCSCALE -->
+    <section id="tab-roles" class="tab-panel active">
+      <div class="grid">
+
+        <!-- ROL 1 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>1. Vendedor WhatsApp Full-Time</h3>
+            <span class="tag green">Agente WhatsApp IA</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>El 70% de las ventas por WhatsApp se enfrían si tardan más de 5 minutos. El dueño termina contestando precios a las 11 PM, pierde consultas de madrugada/fines de semana y un empleado atiende solo 1 chat por vez.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Agente WhatsApp Multimodal:</strong> entiende audios largos en argentino (Whisper), analiza fotos de productos, responde precios/talles en <strong>30s a 1 min</strong> las 24 hs y atiende cientos de chats en paralelo.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Empleado Comercio (CCT 130/75)</div>
+              <div class="cmp-val">~$1.950.000 ARS/m</div>
+              <div class="cmp-sub">≈ USD $1.500/m (cargas + ART + SAC) · Solo 8 hs/día</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">CrocScale WA Starter</div>
+              <div class="cmp-val">USD $269 / mes</div>
+              <div class="cmp-sub">Ahorro ~82% · 24/7/365 · 5.000 conv/mes</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN (hace que él sienta el dolor)</div>
+            <p>"Cuando te escriben un sábado a la noche o mientras estás atendiendo el mostrador pidiendo precio, ¿cuánto tardás en contestar y cuántas de esas ventas sentís que se te escapan?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Por menos del 20% de lo que cuesta un empleado de comercio, te prendo en 48 hs un vendedor IA en tu WhatsApp que escucha audios, ve fotos, pasa precios reales y cierra pedidos las 24 hs sin feriados ni cargas sociales."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 2 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>2. Community Manager (DMs + Comentarios)</h3>
+            <span class="tag green">Omnicanal + Bot Comentarios</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>La gente comenta "Precio", "Info" o "Talles" en Reels y anuncios y nadie les contesta en el momento. El algoritmo baja el alcance y el cliente caliente se va a comprarle a la competencia.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Bot de Comentarios IG + FB + DMs unificados:</strong> responde el comentario público en segundos, le manda un DM privado automático con catálogo/link y sigue la venta por chat 24/7.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Community Manager / Agencia</div>
+              <div class="cmp-val">$450k – $900k ARS/m</div>
+              <div class="cmp-sub">≈ USD $380–$750/m · Solo horario comercial</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">Omnicanal Direct + Comentarios</div>
+              <div class="cmp-val">USD $399 (+ $49 add-on)</div>
+              <div class="cmp-sub">WA + IG + FB DMs + Comentarios 24/7</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"En tus anuncios de Instagram y Facebook, cuando alguien comenta 'precio' a las 10 de la noche, ¿cuántas horas pasan hasta que alguien le manda un privado?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Cada comentario sin responder es plata tirada de tus anuncios. Nuestro bot contesta el comentario al instante, le cae por DM con el catálogo y le toma el pedido solo, incluso a las 3 de la mañana."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 3 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>3. Marketing / Social Media (Subir Contenido del Mes)</h3>
+            <span class="tag amber">Autopublicador IA IG + FB</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>Pasan semanas sin subir nada a Instagram ni Facebook porque no tienen tiempo, o pagan $350.000–$700.000 ARS/mes a alguien solo para programar posts y redactar copys.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Autopublicador IA + Portal Web (`app.crocscale.com`):</strong> cargan las fotos/videos del mes en Drive o desde el celular, la IA redacta copy argentino vendedor y publica sola Feed, Carruseles, Reels y Stories 9:16 en <strong>Instagram y Facebook</strong> todos los días sin repetir nunca.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Social Media / Agencia Contenido</div>
+              <div class="cmp-val">$350k – $700k ARS/m</div>
+              <div class="cmp-sub">≈ USD $300–$600/m · Dependés de terceros</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">Add-on Autopublicador IA</div>
+              <div class="cmp-val">USD $69 / mes</div>
+              <div class="cmp-sub">O incluido en Omnicanal Pro ($555/m)</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"¿Cuántos días por semana terminan sin subir nada a Instagram ni Facebook porque el día a día del local se los come?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Tirás las fotos o videos del mes en una carpeta desde el celu y te olvidás: el Autopublicador redacta los textos con IA y te sube Reels, Carruseles y Stories todos los días en Instagram y Facebook por USD $69/mes."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 4 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>4. Administrativo / Tesorero / Despacho de Pedidos</h3>
+            <span class="tag green">OCR + app.crocscale.com</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>Comprobantes truchos de Mercado Pago/bancos, pedidos anotados en papelitos que se pierden, errores de talle/dirección al armar paquetes y horas copiando datos a mano para la moto o correo.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Agente Contador OCR + Panel Despacho (`app.crocscale.com`):</strong> valida comprobantes automáticamente, carga el pedido al panel y en 1 clic imprime <strong>Ticket Térmico 80mm / A4</strong> con dirección, estado PAGADO y productos exactos.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Administrativo de Ventas/Caja</div>
+              <div class="cmp-val">~$1.940.000 ARS/m</div>
+              <div class="cmp-sub">≈ USD $1.500/m · Errores humanos de carga</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">Incluido en CrocScale</div>
+              <div class="cmp-val">USD $0 extra</div>
+              <div class="cmp-sub">Viene incluido desde WA Starter ($269/m)</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"¿Cuánto tiempo pierden todos los días chequeando transferencias una por una y pasando pedidos del WhatsApp a papel o Excel para armar los paquetes?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Nuestro Agente Contador lee los comprobantes por OCR, te guarda el pedido ordenado en tu app y con un botón sacás el ticket térmico 80mm listo para pegar en la bolsa. Cero papelitos, cero pedidos perdidos."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 5 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>5. Analista de Finanzas & Control de Rentabilidad</h3>
+            <span class="tag">Finanzas app.crocscale.com</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>Facturan bien pero a fin de mes no saben cuánta plata les quedó limpia: no restan envíos rechazados/doble cadete, comisiones ni gasto real de publicidad. Manejan el negocio a ciegas.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Módulo Métricas y Finanzas en `app.crocscale.com`:</strong> ves en vivo desde el celu ventas reales, margen neto, pérdidas por cancelaciones/cadetes, gasto diario de Meta Ads y ganancia limpia por día/mes.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Software BI / Consultor Financiero</div>
+              <div class="cmp-val">$300k – $600k ARS/m</div>
+              <div class="cmp-sub">≈ USD $250–$500/m · Carga manual lenta</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">Portal app.crocscale.com</div>
+              <div class="cmp-val">Incluido en tu Plan</div>
+              <div class="cmp-sub">PWA móvil + PC sincronizada en tiempo real</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"Si te pregunto hoy exactamente cuánta plata limpia te quedó esta semana después de restar cadetes, cancelaciones y publicidad, ¿lo sabés en 5 segundos?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Te damos tu propia app en el celular donde ves en vivo cuánto vendiste, cuánto gastaste en anuncios, cuántos envíos fallaron y cuánta ganancia limpia te quedó hoy. Dejás de manejar el negocio a ojo."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 6 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>6. Media Buyer / Agencia de Meta Ads</h3>
+            <span class="tag amber">Agente Media Buyer IA</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>Pagan fortunas a agencias que solo miran la cuenta una vez por semana; un anuncio malo quema presupuesto todo el fin de semana y recién se enteran el lunes (o pagan % infinito sin tope cuando escalan).</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Media Buyer + Stop-Loss Automático cada 2 hs:</strong> si un anuncio quema presupuesto sin traer conversaciones/ventas, <strong>se pausa solo</strong> y te avisa por Telegram. Además recibís resumen diario (23:50 hs) y semanal (Dom 21 hs) de gasto vs. ventas reales.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Agencia Performance / Trafficker</div>
+              <div class="cmp-val">$450k – $1.2M ARS/m</div>
+              <div class="cmp-sub">≈ USD $400–$1.000/m · Sin stop-loss 24/7</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">CrocScale Meta Ads + Stop-Loss</div>
+              <div class="cmp-val">20% (Tope $300k ARS)</div>
+              <div class="cmp-sub">Nunca pagás de más al escalar + reportes live</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"¿Alguna vez te pasó de mirar Meta Ads un lunes y darte cuenta que un anuncio quemó presupuesto todo el fin de semana sin traerte ni una venta?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Gestionamos tus anuncios con tope máximo de $300.000 ARS/mes —si escalás no te castigamos— y le ponemos un robot Stop-Loss que audita cada 2 horas y frena cualquier anuncio que queme plata sin vender."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 7 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>7. Seguimiento Comercial & Recaptura de Leads</h3>
+            <span class="tag green">Recaptura IA &lt;24hs</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>El 80% de la gente pregunta precio, se distrae y no compra en el primer mensaje. Ningún vendedor humano tiene tiempo de volver a escribirle a 200 chats que quedaron en visto.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Agente de Recaptura Inteligente:</strong> lee la conversación real que tuvo cada cliente en WhatsApp/IG/FB y antes de las 24 hs le escribe un seguimiento natural mencionando justo el producto/talle que había preguntado.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Ventas perdidas en "Visto"</div>
+              <div class="cmp-val">20% a 35% de ingresos</div>
+              <div class="cmp-sub">Leads ya pagos en Ads que se enfrían solos</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">Recaptura Automática IA</div>
+              <div class="cmp-val">Incluida en Ecosistema</div>
+              <div class="cmp-sub">Recupera ventas sin gastar $1 más en Ads</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"De cada 10 personas que te piden precio y te clavan el visto, ¿a cuántas les volvés a escribir al día siguiente para cerrar la venta?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Ya pagaste la publicidad para que ese cliente te escriba. Nuestra IA lee qué producto preguntó y le manda un seguimiento humano personalizado antes de las 24 hs para rescatar ventas que hoy estás perdiendo."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 8 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>8. Marketing Físico de Mostrador & Reseñas Google</h3>
+            <span class="tag amber">CrocScale NFC 3D</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>Comercios con 100 clientes contentos por semana pero solo 12 reseñas viejas en Google Maps, y gente que pasa por la vidriera de noche y no sabe precios ni WhatsApp.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (ya armada)</div>
+            <p><strong>Atriles 3D, Placas Vidriera 24/7 y Discos Gastronomía NFC + QR (`crocscale.com/nfc`):</strong> el cliente apoya el celu (sin apps) y deja 5⭐ en Google o abre el WhatsApp con tu Vendedor IA. Pago único, link dinámico editable.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Competencia NFC Buenos Aires</div>
+              <div class="cmp-val">$35k – $42k ARS c/u</div>
+              <div class="cmp-sub">Muchos sin link dinámico ni conexión a IA</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">CrocScale NFC 3D</div>
+              <div class="cmp-val">Desde $24.900 ARS</div>
+              <div class="cmp-sub">Pago único · Caballo de Troya para vender IA</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"Cuando alguien busca tu rubro en Google Maps cerca de tu local, ¿aparecés primero con cientos de 5 estrellas o aparece tu competencia?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Por un pago único de $24.900 te imprimo en 3D un atril con tu logo: el cliente apoya el celular y te deja 5 estrellas en Google o entra directo a tu catálogo de WhatsApp. Y después si querés lo conectamos a tu Vendedor IA 24/7."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+        <!-- ROL 9 -->
+        <article class="card">
+          <div class="card-head">
+            <h3>9. Desarrollador Web & Tienda E-Commerce</h3>
+            <span class="tag">Webs & WooCommerce</span>
+          </div>
+          <div>
+            <div class="lbl pain">El dolor real que le sacás</div>
+            <p>Pagan comisiones altas por cada venta en plataformas cerradas (TiendaNube/MercadoLibre) o tienen webs lentas que no cotizan envío en vivo ni miden conversiones en Meta Ads.</p>
+          </div>
+          <div>
+            <div class="lbl sol">Tu solución CrocScale (Caso real: tiendannn.com)</div>
+            <p><strong>E-Commerce propio optimizado para Argentina:</strong> WooCommerce + EnvíoPack (OCA/Urbano) + Moto AMBA por cordón + GoCuotas + 15% OFF transferencia + Píxel Meta + alertas Telegram + Ticket Térmico 80mm.</p>
+          </div>
+          <div class="compare-box">
+            <div class="cmp-col cmp-old">
+              <div class="cmp-title">Agencia Web + Comisiones</div>
+              <div class="cmp-val">USD $1.500–$3.000</div>
+              <div class="cmp-sub">+ comisiones por venta + meses de demora</div>
+            </div>
+            <div class="cmp-col cmp-new">
+              <div class="cmp-title">CrocScale Web / E-Commerce</div>
+              <div class="cmp-val">A medida · 0% comisión</div>
+              <div class="cmp-sub">Probado en vivo en tiendannn.com</div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl spin">Pregunta SPIN</div>
+            <p>"¿Cuánta plata se te va todos los meses en comisiones de plataforma y ventas perdidas porque el cliente no puede cotizar moto en el día o cuotas fácil?"</p>
+          </div>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de 15 segundos</div>
+            "Te armamos tu tienda propia sin comisiones por venta, con cotizador de moto AMBA y correo al interior en vivo, cuotas, descuento por transferencia y conectada a tu bot de WhatsApp e impresora térmica."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: CALCULADORA ROI EN VIVO -->
+    <section id="tab-roi" class="tab-panel">
+      <div class="roi-wrap">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:1.25rem; font-weight:900;">Tildá qué roles paga (o necesita) tu cliente hoy</h2>
+              <p style="font-size:0.82rem; color:var(--muted);">Usá esto en videollamada o en el local para que el dueño vea el ahorro con sus propios ojos.</p>
+            </div>
+            <div style="font-size:0.8rem; color:#cbd5e1;">
+              Cotización USD: $ <input id="usd-rate" class="usd-input" type="number" value="1250" oninput="calcROI()" /> ARS
+            </div>
+          </div>
+
+          <div class="roi-list">
+            <div class="roi-item">
+              <label><input type="checkbox" class="roi-chk" data-usd="1500" data-plan="starter" checked onchange="calcROI()">
+                <div><div class="roi-name">💬 1 Vendedor WhatsApp / Atención (CCT 130/75 con cargas)</div><div class="roi-desc">Sueldo + cargas patronales + ART + SAC (solo 8 hs/día)</div></div>
+              </label>
+              <div class="roi-cost">USD $1.500/m</div>
+            </div>
+
+            <div class="roi-item">
+              <label><input type="checkbox" class="roi-chk" data-usd="450" data-plan="direct" checked onchange="calcROI()">
+                <div><div class="roi-name">📱 Community Manager (DMs Instagram/FB + Comentarios)</div><div class="roi-desc">Agencia estándar Buenos Aires (horario comercial)</div></div>
+              </label>
+              <div class="roi-cost">USD $450/m</div>
+            </div>
+
+            <div class="roi-item">
+              <label><input type="checkbox" class="roi-chk" data-usd="350" data-plan="pro" checked onchange="calcROI()">
+                <div><div class="roi-name">🎬 Social Media / Programar Contenido del Mes (Reels + Stories)</div><div class="roi-desc">Subida diaria a Instagram y Facebook + redacción de copys</div></div>
+              </label>
+              <div class="roi-cost">USD $350/m</div>
+            </div>
+
+            <div class="roi-item">
+              <label><input type="checkbox" class="roi-chk" data-usd="1500" data-plan="starter" onchange="calcROI()">
+                <div><div class="roi-name">🧾 Administrativo de Caja / Validación Pagos / Despacho</div><div class="roi-desc">Control de transferencias, carga de pedidos y finanzas</div></div>
+              </label>
+              <div class="roi-cost">USD $1.500/m</div>
+            </div>
+
+            <div class="roi-item">
+              <label><input type="checkbox" class="roi-chk" data-usd="450" data-plan="ads" onchange="calcROI()">
+                <div><div class="roi-name">📊 Agencia de Meta Ads / Media Buyer</div><div class="roi-desc">Fee promedio agencia performance sin stop-loss automático</div></div>
+              </label>
+              <div class="roi-cost">USD $450/m</div>
+            </div>
+
+            <div class="roi-item">
+              <label><input type="checkbox" class="roi-chk" data-usd="250" data-plan="direct" onchange="calcROI()">
+                <div><div class="roi-name">📈 Software CRM + Tablero Financiero Externo</div><div class="roi-desc">Licencias de CRM, métricas y herramientas de envío masivo</div></div>
+              </label>
+              <div class="roi-cost">USD $250/m</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="roi-summary">
+          <div class="pill" style="margin-bottom:8px;">⚡ COMPARATIVA EN TIEMPO REAL</div>
+          <div style="font-size:0.82rem; color:#cbd5e1;">Ahorro mensual estimado con CrocScale IA:</div>
+          <div id="roi-save-usd" class="roi-big">USD $1.745 / mes</div>
+          <div id="roi-save-ars" style="font-size:0.95rem; font-weight:800; color:#a7f3d0; margin-bottom:14px;">≈ $2.181.250 ARS / mes</div>
+
+          <div class="roi-row"><span>Costo tradicional humano/agencias:</span><strong id="roi-old-usd" style="color:#fb7185;">USD $2.300/m</strong></div>
+          <div class="roi-row"><span>Plan CrocScale recomendado:</span><strong id="roi-plan-name" style="color:#38bdf8;">Omnicanal Pro</strong></div>
+          <div class="roi-row"><span>Inversión CrocScale mensual:</span><strong id="roi-croc-usd" style="color:#34d399;">USD $555/m</strong></div>
+          <div class="roi-row"><span>Porcentaje de ahorro directo:</span><strong id="roi-pct">76% menos</strong></div>
+          <div class="roi-row" style="border:none;"><span>Ahorro acumulado en 1 año:</span><strong id="roi-year-usd" style="color:#fbbf24; font-size:1.05rem;">USD $20.940 / año</strong></div>
+
+          <div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(5,9,20,0.65); font-size:0.78rem; color:#cbd5e1;">
+            <strong>Frase de cierre para decirle mirando este número:</strong><br>
+            <span id="roi-closing-line">"Hoy este equipo te cuesta USD $2.300/mes y duerme 16 horas por día. Con CrocScale lo cubrís 24/7 por USD $555/mes y te ahorrás USD $20.940 al año."</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: ÁNGULOS POR TIPO DE CLIENTE -->
+    <section id="tab-angulos" class="tab-panel">
+      <div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <h3>👕 Mayoristas (Flores / Once / Avellaneda)</h3>
+            <span class="tag green">Entrada: Demo WA + Placa NFC</span>
+          </div>
+          <p><strong>Dolor #1:</strong> Reciben 200 mensajes por día pidiendo "lista de precios", "mínimo de compra" y fotos de talles mientras tienen el local lleno de gente.</p>
+          <p><strong>Qué venderles:</strong> <strong>Omnicanal Direct ($399)</strong> + <strong>Placa Vidriera NFC ($29.900 ARS)</strong> + <strong>Impresión Térmica 80mm</strong> en <code>app.crocscale.com</code> (caso real: Sakkal / ADAR).</p>
+          <div class="script-box">
+            <div class="lbl pitch">Mensaje WhatsApp / Presencial</div>
+            "Hola [Nombre], vi que trabajan fuerte en [Flores/Once]. Ya les armé una demo gratis de un Agente IA entrenado con sus productos reales que pasa precios mayoristas, manda fotos, valida transferencias por OCR y te saca el ticket térmico listo para armar el bulto. ¿Te la prendo 2 minutos en tu WhatsApp para que la pruebes?"
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar mensaje</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>🛒 E-Commerce & Marcas de Ropa / Hogar</h3>
+            <span class="tag green">Entrada: Caso Real Tienda NNN</span>
+          </div>
+          <p><strong>Dolor #1:</strong> Pagan pauta en Meta Ads, les llueven comentarios/DMs de noche y pierden ventas por responder tarde o no hacer seguimiento.</p>
+          <p><strong>Qué venderles:</strong> <strong>Omnicanal Pro ($555)</strong> (WA + IG + FB + Comentarios + Autopublicador) + <strong>Meta Ads con Stop-Loss</strong> (tope $300k ARS) + <strong>Recaptura &lt;24hs</strong>.</p>
+          <div class="script-box">
+            <div class="lbl pitch">Mensaje WhatsApp / DM</div>
+            "Hola [Nombre]! Vi tus anuncios corriendo en Instagram. Te hago una pregunta rápida: cuando alguien comenta 'precio' a la noche, ¿tienen alguien respondiendo en menos de 1 minuto o recién al otro día? En nuestra propia tienda (tiendannn.com) automatizamos DMs, comentarios, WhatsApp y control de Meta Ads. ¿Te muestro cómo funciona con tu catálogo?"
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar mensaje</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>💈 Locales a la Calle (Barberías, Cafés, Restós, Clínicas)</h3>
+            <span class="tag amber">Entrada: Atril NFC 3D ($24.900)</span>
+          </div>
+          <p><strong>Dolor #1:</strong> No tienen tiempo para atender WhatsApp mientras trabajan con las manos ocupadas y quieren más reseñas 5⭐ en Google Maps.</p>
+          <p><strong>Escalera:</strong> Entrás fácil sin fricción con el <strong>Atril NFC 5⭐ ($24.900 ARS)</strong> o Pack Gastro x10 ($89.000) → a la semana les ofrecés <strong>WA Starter ($269/mes)</strong> conectado al mismo chip.</p>
+          <div class="script-box">
+            <div class="lbl pitch">Mensaje / Puerta de entrada fácil</div>
+            "Hola [Nombre]! Hacemos atriles 3D con tu logo y chip NFC: tu cliente apoya el celu en caja y te deja 5 estrellas en Google o abre tu WhatsApp directo sin agendar el número. Sale $24.900 pago único. ¿Querés que te mande fotos de cómo quedan los modelos?"
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar mensaje</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>🔥 Dueño que YA paga Agencia Cara (Descontento)</h3>
+            <span class="tag rose">Entrada: Auditoría + Ahorro</span>
+          </div>
+          <p><strong>Dolor #1:</strong> Paga $600k–$1M ARS/mes a una agencia que sube 8 placas genéricas, no contesta chats de noche y le manda un PDF que no entiende a fin de mes.</p>
+          <p><strong>Qué venderles:</strong> Reemplazo total con <strong>Omnicanal Pro ($555)</strong> + <strong>Autopublicador diario</strong> + <strong>Finanzas en vivo en app.crocscale.com</strong> + <strong>Stop-Loss Meta Ads</strong>.</p>
+          <div class="script-box">
+            <div class="lbl pitch">Pitch de contraste directo</div>
+            "¿Tu agencia actual te responde los mensajes a las 11 de la noche, te valida transferencias y te pausa los anuncios cada 2 horas si queman plata sin vender? Con CrocScale reemplazás todo eso por un sistema tuyo 24/7 que ves en vivo desde el celular."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar pitch</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: OBJECIONES -->
+    <section id="tab-objeciones" class="tab-panel">
+      <div class="grid">
+        <article class="card">
+          <div class="card-head"><h3>💬 "Está caro / No tengo ese presupuesto hoy"</h3><span class="tag rose">Precio</span></div>
+          <p><strong>Por qué lo dice:</strong> Lo está comparando contra "gastar plata", no contra "perder ventas" ni contra un sueldo.</p>
+          <div class="script-box">
+            "Te entiendo perfecto. Por eso no te pido que lo veas como un gasto: un empleado part-time hoy sale más de $1.000.000 ARS y trabaja 4 horas. Con WA Starter ($269) atendés 24/7 y con que el bot te recupere 10 o 15 ventas por mes que hoy se enfrían de noche, ya se pagó solo. Además el abono lo pagás 50% recién cuando está andando y 50% a los 30 días."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar respuesta</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h3>💬 "A mis clientes les gusta hablar con un humano"</h3><span class="tag">Confianza</span></div>
+          <p><strong>Por qué lo dice:</strong> Tiene trauma con los bots viejos de menú 1-2-3 robóticos.</p>
+          <div class="script-box">
+            "A mí también me odian los menús 1-2-3. Por eso nuestros agentes hablan en argentino natural, escuchan audios, miran fotos y responden como tu mejor vendedor. Y si un cliente pide hablar con vos o hay un reclamo, el bot se pausa solo y te avisa al instante. Probá mandarle un audio a tu demo ahora y decime si parece un robot."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar respuesta</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h3>💬 "Ya tengo alguien que maneja redes / WhatsApp"</h3><span class="tag">Equipo actual</span></div>
+          <p><strong>Por qué lo dice:</strong> Cree que tiene que echar gente o chocar con su equipo.</p>
+          <div class="script-box">
+            "¡Genial! Justamente no es para reemplazar a tu persona si te sirve, sino para liberarla del 80% de preguntas repetitivas ('precio', 'envío', 'talles') y cubrir las 16 horas por día que no está conectada. Tu equipo se dedica solo a cerrar ventas grandes y despachar."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar respuesta</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h3>💬 "Lo pienso y te aviso"</h3><span class="tag amber">Indecisión</span></div>
+          <p><strong>Técnica Chris Voss:</strong> Sacar la objeción oculta sin presionar.</p>
+          <div class="script-box">
+            "Totalmente, cero apuro. Solo para ayudarte a evaluarlo bien: ¿hay algo puntual del funcionamiento que te generó duda, o es más una cuestión de tiempos/presupuesto para arrancar este mes?"
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar respuesta</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h3>💬 "No tengo tiempo para configurar todo eso"</h3><span class="tag green">Fricción</span></div>
+          <p><strong>Tu gran ventaja:</strong> Llave en mano en 24–48 hs sin burocracia de Meta.</p>
+          <div class="script-box">
+            "Vos no configurás nada: nos pasás tu catálogo o web, nosotros entrenamos el agente, conectamos tu WhatsApp/redes y en 24 a 48 hs está vendiendo solo sin burocracia de verificación de Meta."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar respuesta</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h3>💬 "Primero quiero ver si realmente funciona"</h3><span class="tag green">Prueba</span></div>
+          <p><strong>Tu arma secreta:</strong> Demo viva en 15 segundos + Caso real Tienda NNN.</p>
+          <div class="script-box">
+            "Me encanta que me digas eso. No me creas a mí: probalo hoy mismo gratis con tus propios productos en nuestro Demo Bot (+54 9 11 7827-3060) y te muestro en vivo los números reales de nuestra tienda tiendannn.com corriendo con este mismo sistema."
+            <br><button class="copy-btn" onclick="copyText(this)">📋 Copiar respuesta</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: MATRIZ OFICIAL DE PLANES -->
+    <section id="tab-planes" class="tab-panel">
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <h2 style="font-size:1.15rem; font-weight:900; margin-bottom:12px;">📋 Matriz Oficial de Planes CrocScale IA</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Plan / Módulo</th>
+              <th>Inversión Mensual</th>
+              <th>Setup (100% adelantado)</th>
+              <th>Qué incluye / Capacidad</th>
+              <th>Reemplaza a...</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>WA Starter</strong></td>
+              <td style="color:#34d399; font-weight:800;">$269 USD/mes</td>
+              <td>$150 USD</td>
+              <td>5.000 conv/mes (~25k-40k msgs) + OCR comprobantes + Sheets + App Finanzas/Despacho</td>
+              <td>1 Vendedor WA + Administrativo básico</td>
+            </tr>
+            <tr>
+              <td><strong>Omnicanal Direct ⭐ (Sweet Spot)</strong></td>
+              <td style="color:#34d399; font-weight:800;">$399 USD/mes</td>
+              <td>$250 USD</td>
+              <td>7.000 conv/mes · WhatsApp + Instagram DMs + Facebook Messenger unificados + OCR + App</td>
+              <td>Vendedor WA + Community Manager DMs</td>
+            </tr>
+            <tr>
+              <td><strong>Omnicanal Pro 🚀</strong></td>
+              <td style="color:#34d399; font-weight:800;">$555 USD/mes</td>
+              <td>$300 USD</td>
+              <td>10.000 conv/mes + <strong>Autopublicador IA IG/FB</strong> + <strong>Bot Comentarios</strong> + OCR + App</td>
+              <td>Vendedor + CM + Social Media + Admin</td>
+            </tr>
+            <tr>
+              <td><strong>Plan Corporate</strong></td>
+              <td style="color:#38bdf8; font-weight:800;">A medida</td>
+              <td>A medida</td>
+              <td>20.000+ conv/mes + MercadoLibre + Voice Bots + Integraciones ERP/E-commerce</td>
+              <td>Departamento comercial completo</td>
+            </tr>
+            <tr>
+              <td><strong>Add-ons Sueltos</strong></td>
+              <td colspan="4">Autopublicador IA: <strong>$69 USD/m</strong> · Bot Comentarios: <strong>$49 USD/m</strong> · Pack ambos: <strong>$99 USD/m</strong> · Bloque +1k conv: <strong>$25 USD</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Gestión Meta Ads + Stop-Loss</strong></td>
+              <td style="color:#fbbf24; font-weight:800;">20% de pauta</td>
+              <td><strong>Tope $300.000 ARS/m</strong></td>
+              <td>Campañas + Píxel + Stop-Loss automático cada 2 hs + Resumen Diario & Semanal por Telegram</td>
+              <td>Agencia de Performance / Media Buyer</td>
+            </tr>
+            <tr>
+              <td><strong>CrocScale NFC 3D (Puerta entrada)</strong></td>
+              <td style="color:#c084fc; font-weight:800;">Pago único</td>
+              <td>Desde $24.900 ARS</td>
+              <td>Atril Google 5⭐ ($24.900) · Placa Vidriera 24/7 ($29.900) · Pack Gastro x10 ($89.000) · Local Completo ($79.900)</td>
+              <td>Cartelería + Agencia reputación local</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="border-color: rgba(52,211,153,0.4);">
+        <h3>✅ Condiciones Comerciales que Destraban Cierres (Recordatorio)</h3>
+        <p>• <strong>Puesta en marcha real:</strong> 24 a 48 hs sin burocracia de verificación de Meta.</p>
+        <p>• <strong>Tiempos de respuesta honestos:</strong> 30 segundos a 1 minuto (procesamiento multimodal real de audios, fotos y buffers).</p>
+        <p>• <strong>Forma de pago sin riesgo para el cliente:</strong> Setup 100% por adelantado; Abono mensual <strong>50% recién al Go-Live</strong> y <strong>50% restante a los 30 días</strong>.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">✅ Copiado al portapapeles</div>
+
+  <script>
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function copyText(btn) {
+      const box = btn.parentElement;
+      const clone = box.cloneNode(true);
+      clone.querySelectorAll('.lbl, button').forEach(el => el.remove());
+      const txt = clone.innerText.trim().replace(/^"|"$/g, '');
+      navigator.clipboard.writeText(txt).then(() => {
+        const t = document.getElementById('toast');
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 1800);
+      });
+    }
+
+    function calcROI() {
+      const rate = Math.max(100, parseFloat(document.getElementById('usd-rate').value) || 1250);
+      let oldUsd = 0;
+      let needsPro = false, needsDirect = false, needsAds = false;
+      document.querySelectorAll('.roi-chk:checked').forEach(cb => {
+        oldUsd += parseFloat(cb.getAttribute('data-usd')) || 0;
+        const p = cb.getAttribute('data-plan');
+        if (p === 'pro') needsPro = true;
+        if (p === 'direct') needsDirect = true;
+        if (p === 'ads') needsAds = true;
+      });
+
+      let crocUsd = 269;
+      let planName = 'WA Starter ($269)';
+      if (needsPro) { crocUsd = 555; planName = 'Omnicanal Pro ($555)'; }
+      else if (needsDirect) { crocUsd = 399; planName = 'Omnicanal Direct ($399)'; }
+      if (oldUsd === 0) { crocUsd = 0; planName = 'Seleccioná al menos 1 rol'; }
+      if (needsAds && oldUsd > 0) {
+        const adsUsd = Math.round(300000 / rate);
+        crocUsd += adsUsd;
+        planName += ` + Meta Ads (tope ~$${adsUsd} USD)`;
+      }
+
+      const saveUsd = Math.max(0, oldUsd - crocUsd);
+      const saveArs = Math.round(saveUsd * rate);
+      const pct = oldUsd > 0 ? Math.round((saveUsd / oldUsd) * 100) : 0;
+      const yearUsd = saveUsd * 12;
+
+      document.getElementById('roi-old-usd').textContent = `USD $${oldUsd.toLocaleString('es-AR')}/m`;
+      document.getElementById('roi-plan-name').textContent = planName;
+      document.getElementById('roi-croc-usd').textContent = `USD $${crocUsd.toLocaleString('es-AR')}/m`;
+      document.getElementById('roi-save-usd').textContent = `USD $${saveUsd.toLocaleString('es-AR')} / mes`;
+      document.getElementById('roi-save-ars').textContent = `≈ $${saveArs.toLocaleString('es-AR')} ARS / mes`;
+      document.getElementById('roi-pct').textContent = `${pct}% menos`;
+      document.getElementById('roi-year-usd').textContent = `USD $${yearUsd.toLocaleString('es-AR')} / año`;
+      document.getElementById('roi-closing-line').textContent = oldUsd > 0
+        ? `"Hoy este equipo te cuesta USD $${oldUsd.toLocaleString('es-AR')}/mes y duerme 16 horas por día. Con CrocScale lo cubrís 24/7 por USD $${crocUsd.toLocaleString('es-AR')}/mes y te ahorrás USD $${yearUsd.toLocaleString('es-AR')} al año."`
+        : '"Tildá los roles que el cliente paga o necesita cubrir hoy para calcular el ahorro."';
+    }
+    calcROI();
+  </script>
+</body>
+</html>
